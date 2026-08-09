@@ -34,7 +34,7 @@ const ELEVENLABS_ALICE_VOICE_ID = 'Xb7hH8MSUJpSbSDYk0k2';
 
 // Fetch audio: EXCLUSIVELY via ElevenLabs Alice Voice ID (Xb7hH8MSUJpSbSDYk0k2)
 async function fetchAudio(text, style) {
-  const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY || 'sk_0af55b573c54fe31387443150c45624fed865ccc914cd486';
+  const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY;
   const cleanedText = cleanTextForSpeech(text);
 
   if (apiKey) {
