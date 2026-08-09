@@ -61,8 +61,8 @@ export default function TopNav() {
           })}
         </div>
 
-        {/* Mute button beside the nav bar (always visible in exact same location) */}
-        <AudioBtn />
+        {/* Mute button beside the nav bar (hidden on intro phase) */}
+        {!isIntro && <AudioBtn />}
       </div>
     </nav>
   );

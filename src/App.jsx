@@ -3,7 +3,6 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { AudioProvider } from './context/AudioContext.jsx';
 import { GameProvider } from './context/GameContext.jsx';
 import StarsBg from './components/ui/StarsBg.jsx';
-import AudioBtn from './components/ui/AudioBtn.jsx';
 import TopNav from './components/ui/TopNav.jsx';
 
 const Home     = lazy(() => import('./pages/Home.jsx'));
