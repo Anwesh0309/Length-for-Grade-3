@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import TopNav from '../components/ui/TopNav.jsx';
 import { useGame } from '../context/GameContext.jsx';
 import { useAudio } from '../context/AudioContext.jsx';
+
 import { narrate, stopNarration } from '../utils/audio.js';
 import {
   simRulerNarration, simConverterNarration,
@@ -18,9 +18,9 @@ function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
 const STATION_ORDER = ['ruler', 'convert', 'estimate', 'error'];
 const STATION_META = {
   ruler:    { label: 'Ruler Lab',    icon: '📏', letter: 'A', total: 3 },
-  convert:  { label: 'Converter',   icon: '🔄', letter: 'B', total: 3 },
-  estimate: { label: 'Slider',      icon: '🎯', letter: 'C', total: 5 },
-  error:    { label: 'Spot Error',  icon: '🔍', letter: 'D', total: 3 },
+  convert:  { label: 'Converter',   icon: '🔄', letter: 'B', total: 8 },
+  estimate: { label: 'Slider',      icon: '🎯', letter: 'C', total: 10 },
+  error:    { label: 'Spot Error',  icon: '🔍', letter: 'D', total: 7 },
 };
 
 // ══════════════════════════════════════════════════════════════════════
@@ -64,83 +64,84 @@ function RulerLab({ onComplete }) {
   };
 
   return (
-    <div className="anim-slideUp">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-        <h3 style={{ fontSize: '18px', fontWeight: 900, color: 'white' }}>📏 Ruler Lab</h3>
-        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontWeight: 700 }}>
-          {idx + 1} / {RULER_ITEMS.length}
+    <div className="anim-slideUp" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      {/* Station Title & Progress */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ fontSize: '22px', fontWeight: 900, color: '#ffffff', margin: 0 }}>📏 Ruler Lab</h3>
+        <span style={{ fontSize: '13px', color: '#f5a623', fontWeight: 900, background: 'rgba(245,166,35,0.18)', border: '1px solid #f5a623', borderRadius: '999px', padding: '3px 12px' }}>
+          QUESTION {idx + 1} OF {RULER_ITEMS.length}
         </span>
       </div>
-      <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.5)', marginBottom: '16px' }}>
+      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.9)', fontWeight: 800, margin: 0 }}>
         Read the ruler and choose the correct measurement!
       </p>
 
-      {/* Object */}
+      {/* Object Card */}
       <div style={{
-        background: 'rgba(254,243,199,0.08)', border: '1px solid rgba(245,158,11,0.3)',
-        borderRadius: '14px', padding: '16px', marginBottom: '16px'
+        background: 'rgba(26,16,64,0.7)', border: '2px solid rgba(245,158,11,0.4)',
+        borderRadius: '16px', padding: '12px 16px', boxShadow: '0 8px 24px rgba(0,0,0,0.3)'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
           <span style={{ fontSize: '36px' }}>{item.emoji}</span>
           <div>
-            <p style={{ fontSize: '18px', fontWeight: 900, color: 'white' }}>{item.name}</p>
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)' }}>Where does it end on the ruler?</p>
+            <p style={{ fontSize: '20px', fontWeight: 900, color: '#ffffff', margin: 0 }}>{item.name}</p>
+            <p style={{ fontSize: '13px', color: '#f5a623', fontWeight: 800, margin: 0 }}>Where does it end on the ruler?</p>
           </div>
         </div>
-        <div style={{ overflowX: 'auto' }}>
-          <svg width={W} height={68} viewBox={`0 0 ${W} 68`} style={{ display: 'block' }}>
-            <rect x="20" y="20" width={W - 40} height="30" rx="4" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2" />
+        <div style={{ overflowX: 'auto', background: 'rgba(0,0,0,0.2)', borderRadius: '10px', padding: '6px' }}>
+          <svg width={W} height={64} viewBox={`0 0 ${W} 64`} style={{ display: 'block', margin: '0 auto' }}>
+            <rect x="20" y="18" width={W - 40} height="30" rx="4" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2.5" />
             {Array.from({ length: (item.cm + 3) * 10 + 1 }, (_, mm) => {
               const x = 20 + mm * pxPerMm;
               const isCm = mm % 10 === 0; const isFive = mm % 5 === 0;
               const h = isCm ? 22 : isFive ? 14 : 7;
               return (
                 <g key={mm}>
-                  <line x1={x} y1={50} x2={x} y2={50 - h} stroke="#92400e" strokeWidth={isCm ? 1.5 : 0.7} />
-                  {isCm && <text x={x} y={17} textAnchor="middle" fontSize="9" fill="#92400e" fontWeight="bold">{mm / 10}</text>}
+                  <line x1={x} y1={48} x2={x} y2={48 - h} stroke="#78350f" strokeWidth={isCm ? 1.8 : 0.8} />
+                  {isCm && <text x={x} y={15} textAnchor="middle" fontSize="10" fill="#78350f" fontWeight="900">{mm / 10}</text>}
                 </g>
               );
             })}
-            <rect x="20" y="10" width={totalMm * pxPerMm} height="9" rx="3" fill={item.color} opacity="0.9" />
-            <polygon points={`${20 + totalMm * pxPerMm},6 ${20 + totalMm * pxPerMm - 5},0 ${20 + totalMm * pxPerMm + 5},0`} fill="#ef4444" />
+            <rect x="20" y="8" width={totalMm * pxPerMm} height="10" rx="3" fill={item.color} stroke="#ffffff" strokeWidth="1" opacity="0.95" />
+            <polygon points={`${20 + totalMm * pxPerMm},5 ${20 + totalMm * pxPerMm - 6},-2 ${20 + totalMm * pxPerMm + 6},-2`} fill="#ef4444" />
           </svg>
         </div>
       </div>
 
-      {/* Choices */}
+      {/* Choices Grid */}
       {!picked ? (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
           {choices.map(c => (
             <button key={c} className="answer-opt" onClick={() => handlePick(c)}
-              style={{ fontSize: '17px' }}>{c}</button>
+              style={{ fontSize: '18px', fontWeight: 900, padding: '14px' }}>{c}</button>
           ))}
         </div>
       ) : (
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
           style={{
-            background: picked === correct ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
+            background: picked === correct ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)',
             border: `2px solid ${picked === correct ? '#22c55e' : '#ef4444'}`,
-            borderRadius: '12px', padding: '16px', textAlign: 'center', marginBottom: '12px'
+            borderRadius: '14px', padding: '14px', textAlign: 'center'
           }}>
-          <div style={{ fontSize: '32px', marginBottom: '6px' }}>{picked === correct ? '🎉' : '🤔'}</div>
-          <p style={{ fontSize: '16px', fontWeight: 900, color: 'white', marginBottom: '4px' }}>
+          <div style={{ fontSize: '32px', marginBottom: '4px' }}>{picked === correct ? '🎉' : '🤔'}</div>
+          <p style={{ fontSize: '18px', fontWeight: 900, color: '#ffffff', margin: '0 0 4px 0' }}>
             {picked === correct ? 'Correct!' : `Answer: ${correct}`}
           </p>
           {picked !== correct && (
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.6)', marginBottom: '10px' }}>
+            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)', fontWeight: 800, margin: '0 0 8px 0' }}>
               💡 Count big marks = cm, small marks = mm
             </p>
           )}
-          <button className="btn-yellow" style={{ fontSize: '14px', padding: '10px 24px' }} onClick={handleNext}>
+          <button className="btn-yellow" style={{ fontSize: '15px', padding: '10px 26px', fontWeight: 900 }} onClick={handleNext}>
             {idx + 1 >= RULER_ITEMS.length ? '✅ Station Complete!' : 'Next Question →'}
           </button>
         </motion.div>
       )}
 
-      <div style={{ background: 'rgba(93,63,211,0.15)', borderRadius: '10px', padding: '10px 14px' }}>
-        <p style={{ fontSize: '12px', fontWeight: 700, color: 'rgba(255,255,255,0.65)' }}>
-          🔑 Always start from <strong style={{ color: '#f5a623' }}>0</strong> &nbsp;·&nbsp;
-          <strong style={{ color: '#f5a623' }}>10 mm = 1 cm</strong>
+      {/* Rule Hint Box */}
+      <div style={{ background: 'rgba(245,166,35,0.15)', border: '1.5px solid #f5a623', borderRadius: '12px', padding: '8px 14px', textAlign: 'center' }}>
+        <p style={{ fontSize: '13px', fontWeight: 900, color: '#f5a623', margin: 0 }}>
+          🔑 Always start from <strong>0</strong> &nbsp;·&nbsp; <strong>10 mm = 1 cm</strong>
         </p>
       </div>
     </div>
@@ -148,13 +149,18 @@ function RulerLab({ onComplete }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// TAB B — Converter  (3 questions)
+// TAB B — Converter  (8 questions expanded)
 // ══════════════════════════════════════════════════════════════════════
 function makeConverterQuestions() {
   return [
     (() => { const m = randInt(1,6), c = randInt(10,90); return { q:`${m} m ${c} cm = _____ cm`, ans: m*100+c, hint:`${m} × 100 + ${c} = ${m*100+c}` }; })(),
     (() => { const m = randInt(2,9); return { q:`${m} m = _____ cm`, ans: m*100, hint:`${m} × 100 = ${m*100}` }; })(),
     (() => { const t = randInt(100,800); const m=Math.floor(t/100),r=t%100; return { q:`${t} cm = _____ m _____ cm`, ans:`${m} m ${r} cm`, hint:`${t} ÷ 100 = ${m} m, remainder ${r} cm`, isMixed:true, m, r }; })(),
+    (() => { const m = randInt(3,7), c = randInt(5,45); return { q:`${m} m ${c} cm = _____ cm`, ans: m*100+c, hint:`Multiply metres by 100 and add extra centimetres: ${m*100} + ${c}` }; })(),
+    (() => { const t = randInt(200,900); const m=Math.floor(t/100),r=t%100; return { q:`${t} cm = _____ m _____ cm`, ans:`${m} m ${r} cm`, hint:`${t} cm = ${m} m and ${r} cm`, isMixed:true, m, r }; })(),
+    (() => { const m = randInt(4,8); return { q:`${m} m = _____ cm`, ans: m*100, hint:`${m} metres = ${m*100} cm` }; })(),
+    (() => { const m = randInt(1,5), c = randInt(1,9); return { q:`${m} m ${c} cm = _____ cm`, ans: m*100+c, hint:`Careful with single-digit cm! ${m} m ${c} cm = ${m*100+c} cm` }; })(),
+    (() => { const t = randInt(300,700); const m=Math.floor(t/100),r=t%100; return { q:`${t} cm = _____ m _____ cm`, ans:`${m} m ${r} cm`, hint:`${t} cm = ${m} m and ${r} cm`, isMixed:true, m, r }; })(),
   ];
 }
 
@@ -184,66 +190,83 @@ function UnitConverter({ onComplete }) {
   };
 
   return (
-    <div className="anim-slideUp">
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'12px' }}>
-        <h3 style={{ fontSize:'18px', fontWeight:900, color:'white' }}>🔄 Unit Converter</h3>
-        <span style={{ fontSize:'12px', color:'rgba(255,255,255,0.4)', fontWeight:700 }}>{qIdx+1} / {questions.length}</span>
+    <div className="anim-slideUp" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ fontSize: '22px', fontWeight: 900, color: '#ffffff', margin: 0 }}>🔄 Unit Converter</h3>
+        <span style={{ fontSize: '13px', color: '#f5a623', fontWeight: 900, background: 'rgba(245,166,35,0.18)', border: '1px solid #f5a623', borderRadius: '999px', padding: '3px 12px' }}>
+          QUESTION {qIdx + 1} OF {questions.length}
+        </span>
       </div>
 
-      {/* Live slider demo */}
-      <div style={{ background:'rgba(93,63,211,0.15)', borderRadius:'12px', padding:'14px', marginBottom:'16px' }}>
-        <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.4)', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:'8px' }}>
-          Live Demo — drag to explore:
-        </p>
-        <div style={{ display:'flex', justifyContent:'center', gap:'12px', alignItems:'center', marginBottom:'8px' }}>
-          <span style={{ fontSize:'28px', fontWeight:900, color:'#f5a623' }}>{metres} m</span>
-          <span style={{ color:'rgba(255,255,255,0.3)', fontSize:'20px' }}>+</span>
-          <span style={{ fontSize:'28px', fontWeight:900, color:'#a78bfa' }}>{cm} cm</span>
-          <span style={{ color:'rgba(255,255,255,0.3)', fontSize:'20px' }}>=</span>
-          <span style={{ fontSize:'28px', fontWeight:900, color:'#22c55e' }}>{totalCm} cm</span>
+      {/* Live Interactive Explorer with Presets */}
+      <div style={{ background: 'rgba(26,16,64,0.7)', border: '2px solid rgba(167,139,250,0.4)', borderRadius: '14px', padding: '10px 14px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+          <p style={{ fontSize: '11px', color: '#f5a623', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', margin: 0 }}>
+            Interactive Explorer:
+          </p>
+          <span style={{ fontSize: '11px', background: 'rgba(245,166,35,0.2)', border: '1px solid #f5a623', borderRadius: '6px', padding: '2px 8px', color: '#f5a623', fontWeight: 900 }}>
+            ⚡ 1 m = 100 cm
+          </span>
         </div>
-        <input type="range" min="0" max="9" value={metres} onChange={e=>setMetres(+e.target.value)}
-          style={{ width:'100%', accentColor:'#f5a623', marginBottom:'4px' }} />
-        <input type="range" min="0" max="99" value={cm} onChange={e=>setCm(+e.target.value)}
-          style={{ width:'100%', accentColor:'#a78bfa' }} />
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', alignItems: 'center', marginBottom: '6px' }}>
+          <span style={{ fontSize: '22px', fontWeight: 900, color: '#f5a623' }}>{metres} m</span>
+          <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '16px', fontWeight: 900 }}>+</span>
+          <span style={{ fontSize: '22px', fontWeight: 900, color: '#a78bfa' }}>{cm} cm</span>
+          <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '16px', fontWeight: 900 }}>=</span>
+          <span style={{ fontSize: '22px', fontWeight: 900, color: '#22c55e' }}>{totalCm} cm</span>
+        </div>
+        <input type="range" min="0" max="9" value={metres} onChange={e => setMetres(+e.target.value)}
+          style={{ width: '100%', accentColor: '#f5a623', height: '6px', marginBottom: '4px' }} />
+        <input type="range" min="0" max="99" value={cm} onChange={e => setCm(+e.target.value)}
+          style={{ width: '100%', accentColor: '#a78bfa', height: '6px' }} />
+
+        {/* Quick Set Presets */}
+        <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', marginTop: '6px' }}>
+          {[[1,0],[2,50],[4,15],[7,80]].map(([m,c]) => (
+            <button key={`${m}-${c}`} onClick={() => { setMetres(m); setCm(c); }}
+              style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '6px', padding: '2px 8px', fontSize: '11px', color: '#ffffff', fontWeight: 900, cursor: 'pointer' }}>
+              Set {m}m {c}cm
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Quiz question */}
-      <div style={{ background:'rgba(93,63,211,0.2)', border:'1px solid rgba(93,63,211,0.4)', borderRadius:'14px', padding:'20px', marginBottom:'14px', textAlign:'center' }}>
-        <p style={{ fontSize:'22px', fontWeight:900, color:'white', marginBottom:'16px' }}>{q.q}</p>
+      {/* Quiz Challenge Card */}
+      <div style={{ background: 'rgba(26,16,64,0.8)', border: '2px solid #f5a623', borderRadius: '16px', padding: '14px', textAlign: 'center' }}>
+        <p style={{ fontSize: '22px', fontWeight: 900, color: '#ffffff', margin: '0 0 10px 0' }}>{q.q}</p>
         {q.isMixed ? (
-          <div style={{ display:'flex', gap:'10px', justifyContent:'center' }}>
-            <input type="number" value={inputA} onChange={e=>{setInputA(e.target.value);setResult(null);}}
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
+            <input type="number" value={inputA} onChange={e => { setInputA(e.target.value); setResult(null); }}
               placeholder="? m" disabled={!!result}
-              style={{ width:'90px', background:'rgba(255,255,255,0.08)', border:'2px solid rgba(255,255,255,0.2)', borderRadius:'10px', padding:'10px', fontSize:'22px', fontWeight:900, color:'white', textAlign:'center', outline:'none' }} />
-            <input type="number" value={inputB} onChange={e=>{setInputB(e.target.value);setResult(null);}}
+              style={{ width: '100px', background: 'rgba(255,255,255,0.12)', border: '2px solid #f5a623', borderRadius: '12px', padding: '8px', fontSize: '22px', fontWeight: 900, color: '#ffffff', textAlign: 'center', outline: 'none' }} />
+            <input type="number" value={inputB} onChange={e => { setInputB(e.target.value); setResult(null); }}
               placeholder="? cm" disabled={!!result}
-              style={{ width:'90px', background:'rgba(255,255,255,0.08)', border:'2px solid rgba(255,255,255,0.2)', borderRadius:'10px', padding:'10px', fontSize:'22px', fontWeight:900, color:'white', textAlign:'center', outline:'none' }} />
+              style={{ width: '100px', background: 'rgba(255,255,255,0.12)', border: '2px solid #a78bfa', borderRadius: '12px', padding: '8px', fontSize: '22px', fontWeight: 900, color: '#ffffff', textAlign: 'center', outline: 'none' }} />
           </div>
         ) : (
-          <input type="number" value={inputA} onChange={e=>{setInputA(e.target.value);setResult(null);}}
-            onKeyDown={e=>e.key==='Enter'&&inputA&&checkAnswer()}
+          <input type="number" value={inputA} onChange={e => { setInputA(e.target.value); setResult(null); }}
+            onKeyDown={e => e.key === 'Enter' && inputA && checkAnswer()}
             placeholder="Your answer" disabled={!!result}
-            style={{ width:'180px', background:'rgba(255,255,255,0.08)', border:'2px solid rgba(255,255,255,0.2)', borderRadius:'10px', padding:'12px', fontSize:'26px', fontWeight:900, color:'white', textAlign:'center', outline:'none' }} />
+            style={{ width: '200px', background: 'rgba(255,255,255,0.12)', border: '2px solid #f5a623', borderRadius: '12px', padding: '8px', fontSize: '24px', fontWeight: 900, color: '#ffffff', textAlign: 'center', outline: 'none' }} />
         )}
         {!result && (
-          <button className="btn-yellow" style={{ marginTop:'14px', fontSize:'14px', padding:'10px 24px' }} onClick={checkAnswer} disabled={!inputA}>
-            Check ✓
+          <button className="btn-yellow" style={{ marginTop: '10px', fontSize: '15px', padding: '8px 24px', fontWeight: 900 }} onClick={checkAnswer} disabled={!inputA}>
+            Check Answer ✓
           </button>
         )}
       </div>
 
       <AnimatePresence>
         {result && (
-          <motion.div initial={{opacity:0,y:6}} animate={{opacity:1,y:0}}
-            style={{ background: result==='correct'?'rgba(34,197,94,0.15)':'rgba(239,68,68,0.15)', border:`2px solid ${result==='correct'?'#22c55e':'#ef4444'}`, borderRadius:'12px', padding:'16px', textAlign:'center' }}>
-            <div style={{ fontSize:'32px', marginBottom:'6px' }}>{result==='correct'?'🎉':'🤔'}</div>
-            <p style={{ fontSize:'16px', fontWeight:900, color:'white', marginBottom:'4px' }}>
-              {result==='correct' ? 'Correct!' : `Answer: ${q.ans}`}
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+            style={{ background: result === 'correct' ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)', border: `2px solid ${result === 'correct' ? '#22c55e' : '#ef4444'}`, borderRadius: '14px', padding: '12px', textAlign: 'center' }}>
+            <div style={{ fontSize: '28px', marginBottom: '2px' }}>{result === 'correct' ? '🎉' : '🤔'}</div>
+            <p style={{ fontSize: '18px', fontWeight: 900, color: '#ffffff', margin: '0 0 2px 0' }}>
+              {result === 'correct' ? 'Correct!' : `Answer: ${q.ans}`}
             </p>
-            {result==='wrong' && <p style={{ fontSize:'12px', color:'rgba(255,255,255,0.6)', marginBottom:'10px' }}>💡 {q.hint}</p>}
-            <button className="btn-yellow" style={{ fontSize:'14px', padding:'10px 24px' }} onClick={next}>
-              {qIdx+1>=questions.length?'✅ Station Complete!':'Next →'}
+            {result === 'wrong' && <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)', fontWeight: 800, margin: '0 0 6px 0' }}>💡 {q.hint}</p>}
+            <button className="btn-yellow" style={{ fontSize: '14px', padding: '8px 22px', fontWeight: 900 }} onClick={next}>
+              {qIdx + 1 >= questions.length ? '✅ Station Complete!' : 'Next Question →'}
             </button>
           </motion.div>
         )}
@@ -253,14 +276,19 @@ function UnitConverter({ onComplete }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// TAB C — Estimation Slider  (5 questions)
+// TAB C — Estimation Slider  (10 items expanded with benchmark buttons)
 // ══════════════════════════════════════════════════════════════════════
 const SLIDER_ITEMS = [
-  { name:'pencil',       emoji:'✏️', actual:17, max:50 },
-  { name:'textbook',     emoji:'📖', actual:30, max:60 },
-  { name:'shoe',         emoji:'👟', actual:24, max:50 },
-  { name:'water bottle', emoji:'🍼', actual:25, max:50 },
-  { name:'forearm',      emoji:'💪', actual:30, max:60 },
+  { name:'pencil',       emoji:'✏️', actual:17, max:50,  bench:'☝️ Finger width ≈ 1 cm' },
+  { name:'textbook',     emoji:'📖', actual:30, max:60,  bench:'💪 Forearm ≈ 30 cm' },
+  { name:'shoe',         emoji:'👟', actual:24, max:50,  bench:'🤚 Hand span ≈ 15 cm' },
+  { name:'water bottle', emoji:'🍼', actual:25, max:50,  bench:'🤚 Hand span ≈ 15 cm' },
+  { name:'forearm',      emoji:'💪', actual:30, max:60,  bench:'💪 Arm length benchmark' },
+  { name:'door height',  emoji:'🚪', actual:200, max:300, bench:'🚪 Door height ≈ 200 cm (2 m)' },
+  { name:'toy car',      emoji:'🚗', actual:45, max:100, bench:'📐 Ruler is 30 cm' },
+  { name:'bicycle',      emoji:'🚲', actual:150, max:250, bench:'🚲 Bicycle length ≈ 150 cm (1.5 m)' },
+  { name:'paperclip',    emoji:'📎', actual:3,   max:15,  bench:'📎 Small paperclip ≈ 3 cm' },
+  { name:'dining table', emoji:'🪑', actual:180, max:250, bench:'🪑 Dining table ≈ 180 cm (1.8 m)' },
 ];
 
 function EstimationSlider({ onComplete }) {
@@ -282,62 +310,72 @@ function EstimationSlider({ onComplete }) {
   };
 
   return (
-    <div className="anim-slideUp">
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'12px' }}>
-        <h3 style={{ fontSize:'18px', fontWeight:900, color:'white' }}>🎯 Estimation Slider</h3>
-        <span style={{ fontSize:'12px', color:'rgba(255,255,255,0.4)', fontWeight:700 }}>{idx+1} / {SLIDER_ITEMS.length}</span>
+    <div className="anim-slideUp" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ fontSize: '22px', fontWeight: 900, color: '#ffffff', margin: 0 }}>🎯 Estimation Slider</h3>
+        <span style={{ fontSize: '13px', color: '#f5a623', fontWeight: 900, background: 'rgba(245,166,35,0.18)', border: '1px solid #f5a623', borderRadius: '999px', padding: '3px 12px' }}>
+          ITEM {idx + 1} OF {SLIDER_ITEMS.length}
+        </span>
       </div>
-      <p style={{ fontSize:'13px', color:'rgba(255,255,255,0.5)', marginBottom:'14px' }}>
+      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.9)', fontWeight: 800, margin: 0 }}>
         Estimate the length of each object, then reveal the answer!
       </p>
 
-      <div style={{ background:'rgba(93,63,211,0.18)', border:'1px solid rgba(93,63,211,0.35)', borderRadius:'14px', padding:'20px', marginBottom:'14px' }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginBottom:'16px' }}>
-          <div style={{ textAlign:'center' }}>
-            <p style={{ fontSize:'11px', fontWeight:800, color:'rgba(255,255,255,0.4)', textTransform:'uppercase' }}>OBJECT</p>
-            <p style={{ fontSize:'44px' }}>{item.emoji}</p>
-            <p style={{ fontSize:'15px', fontWeight:800, color:'white' }}>{item.name}</p>
+      <div style={{ background: 'rgba(26,16,64,0.75)', border: '2px solid rgba(245,166,35,0.5)', borderRadius: '16px', padding: '12px 14px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '8px' }}>
+          <div style={{ textAlign: 'center' }}>
+            <p style={{ fontSize: '11px', fontWeight: 900, color: '#f5a623', textTransform: 'uppercase', margin: '0 0 2px 0' }}>OBJECT</p>
+            <p style={{ fontSize: '36px', margin: 0 }}>{item.emoji}</p>
+            <p style={{ fontSize: '16px', fontWeight: 900, color: '#ffffff', margin: 0 }}>{item.name}</p>
           </div>
-          <div style={{ textAlign:'center' }}>
-            <p style={{ fontSize:'11px', fontWeight:800, color:'rgba(255,255,255,0.4)', textTransform:'uppercase' }}>ESTIMATE</p>
-            <p style={{ fontSize:'44px', fontWeight:900, color:'#f5a623' }}>{val} cm</p>
+          <div style={{ textAlign: 'center' }}>
+            <p style={{ fontSize: '11px', fontWeight: 900, color: '#f5a623', textTransform: 'uppercase', margin: '0 0 2px 0' }}>YOUR ESTIMATE</p>
+            <p style={{ fontSize: '36px', fontWeight: 900, color: '#f5a623', margin: 0 }}>{val} cm</p>
           </div>
         </div>
+
         <input type="range" min={1} max={item.max} value={val}
-          onChange={e=>{setVal(+e.target.value);setRevealed(false);}}
+          onChange={e => { setVal(+e.target.value); setRevealed(false); }}
           disabled={revealed}
-          style={{ width:'100%', accentColor:'#f5a623', height:'8px', marginBottom:'14px' }} />
-        <div style={{ display:'flex', justifyContent:'center', gap:'10px', marginBottom:'14px', flexWrap:'wrap' }}>
-          {[['☝️','~1 cm'],['🤚','~15cm'],['💪','~30cm']].map(([ic,lb]) => (
-            <div key={lb} style={{ background:'rgba(255,255,255,0.06)', borderRadius:'8px', padding:'5px 10px', fontSize:'12px', fontWeight:700, color:'rgba(255,255,255,0.6)' }}>{ic} {lb}</div>
+          style={{ width: '100%', accentColor: '#f5a623', height: '8px', marginBottom: '8px' }} />
+
+        {/* Interactive Benchmark Quick Preset Buttons */}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginBottom: '8px', flexWrap: 'wrap' }}>
+          {[
+            ['📎 ~3 cm', Math.min(3, item.max)],
+            ['🤚 ~15 cm', Math.min(15, item.max)],
+            ['💪 ~30 cm', Math.min(30, item.max)],
+            ['🚪 ~200 cm', Math.min(200, item.max)]
+          ].map(([lb, v]) => (
+            <button key={lb} onClick={() => { setVal(v); setRevealed(false); }} disabled={revealed}
+              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: '8px', padding: '3px 10px', fontSize: '11px', fontWeight: 900, color: '#ffffff', cursor: 'pointer' }}>
+              {lb}
+            </button>
           ))}
         </div>
 
+        {/* Dynamic Benchmark Hint */}
+        <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '10px', padding: '6px 12px', textAlign: 'center', marginBottom: '8px' }}>
+          <p style={{ fontSize: '12px', fontWeight: 900, color: '#ffffff', margin: 0 }}>
+            💡 Benchmark Tip: <span style={{ color: '#f5a623' }}>{item.bench}</span>
+          </p>
+        </div>
+
         {!revealed ? (
-          <button className="btn-yellow" style={{ width:'100%', padding:'12px', fontSize:'15px' }} onClick={()=>setRevealed(true)}>
+          <button className="btn-yellow" style={{ width: '100%', padding: '10px', fontSize: '15px', fontWeight: 900 }} onClick={() => setRevealed(true)}>
             🔍 Reveal True Length!
           </button>
         ) : (
-          <motion.div initial={{opacity:0,scale:0.9}} animate={{opacity:1,scale:1}}>
-            <div style={{ background:'rgba(0,0,0,0.2)', borderRadius:'10px', padding:'14px', marginBottom:'12px', textAlign:'center' }}>
-              <p style={{ fontSize:'13px', color:'rgba(255,255,255,0.5)', marginBottom:'4px' }}>Actual length:</p>
-              <p style={{ fontSize:'32px', fontWeight:900, color:'#22c55e' }}>{item.actual} cm</p>
-              <p style={{ fontSize:'13px', color:'rgba(255,255,255,0.6)', marginTop:'4px' }}>
-                {'⭐'.repeat(stars)}{'☆'.repeat(3-stars)} — {diff===0?'Exact!':diff<=2?'Near perfect!':diff<=5?'Great!':diff<=8?'Good try!':'Keep practising!'}
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+            <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: '12px', padding: '8px', marginBottom: '8px', textAlign: 'center' }}>
+              <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', fontWeight: 800, margin: '0 0 2px 0' }}>Actual length:</p>
+              <p style={{ fontSize: '26px', fontWeight: 900, color: '#22c55e', margin: 0 }}>{item.actual} cm</p>
+              <p style={{ fontSize: '13px', fontWeight: 900, color: '#ffffff', marginTop: '2px', margin: 0 }}>
+                {'⭐'.repeat(stars)}{'☆'.repeat(3 - stars)} — {diff === 0 ? 'Exact!' : diff <= 2 ? 'Near perfect!' : diff <= 5 ? 'Great!' : diff <= 8 ? 'Good try!' : 'Keep practising!'}
               </p>
-              {/* comparison bars */}
-              <div style={{ marginTop:'10px', textAlign:'left' }}>
-                <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.4)', marginBottom:'4px' }}>Your estimate vs actual:</p>
-                <div style={{ background:'rgba(255,255,255,0.08)', borderRadius:'6px', height:'12px', marginBottom:'4px', overflow:'hidden' }}>
-                  <div style={{ height:'100%', background:'#f5a623', borderRadius:'6px', width:`${(val/item.max)*100}%`, transition:'width 0.4s' }} />
-                </div>
-                <div style={{ background:'rgba(255,255,255,0.08)', borderRadius:'6px', height:'12px', overflow:'hidden' }}>
-                  <div style={{ height:'100%', background:'#22c55e', borderRadius:'6px', width:`${(item.actual/item.max)*100}%` }} />
-                </div>
-              </div>
             </div>
-            <button className="btn-yellow" style={{ width:'100%', padding:'12px', fontSize:'15px' }} onClick={next}>
-              {idx+1>=SLIDER_ITEMS.length?'✅ Station Complete!':'Next Object →'}
+            <button className="btn-yellow" style={{ width: '100%', padding: '10px', fontSize: '15px', fontWeight: 900 }} onClick={next}>
+              {idx + 1 >= SLIDER_ITEMS.length ? '✅ Station Complete!' : 'Next Object →'}
             </button>
           </motion.div>
         )}
@@ -347,33 +385,31 @@ function EstimationSlider({ onComplete }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// TAB D — Spot the Error  (3 questions, fixed "Wrong" button)
+// TAB D — Spot the Error  (7 questions per round from 12 problem pool)
 // ══════════════════════════════════════════════════════════════════════
 const SPOT_PROBLEMS = [
-  { q:'2 m 50 cm = 25 cm',   isCorrect:false, explain:'2 m = 200 cm, so 2 m 50 cm = 250 cm (not 25 cm)' },
-  { q:'1 m 30 cm = 130 cm',  isCorrect:true,  explain:'✅ Correct! 1 × 100 + 30 = 130 cm' },
-  { q:'400 cm = 4 m',        isCorrect:true,  explain:'✅ Correct! 400 ÷ 100 = 4 m' },
-  { q:'3 m 5 cm = 35 cm',    isCorrect:false, explain:'3 m = 300 cm, so 3 m 5 cm = 305 cm (not 35 cm)' },
-  { q:'750 cm = 75 m',       isCorrect:false, explain:'750 ÷ 100 = 7.5 m = 7 m 50 cm (not 75 m)' },
-  { q:'6 m 20 cm = 620 cm',  isCorrect:true,  explain:'✅ Correct! 6 × 100 + 20 = 620 cm' },
+  { q:'2 m 50 cm = 25 cm',            isCorrect:false, explain:'2 m = 200 cm, so 2 m 50 cm = 250 cm (not 25 cm)' },
+  { q:'1 m 30 cm = 130 cm',           isCorrect:true,  explain:'✅ Correct! 1 × 100 + 30 = 130 cm' },
+  { q:'400 cm = 4 m',                 isCorrect:true,  explain:'✅ Correct! 400 ÷ 100 = 4 m' },
+  { q:'3 m 5 cm = 35 cm',             isCorrect:false, explain:'3 m = 300 cm, so 3 m 5 cm = 305 cm (not 35 cm)' },
+  { q:'750 cm = 75 m',                isCorrect:false, explain:'750 ÷ 100 = 7.5 m = 7 m 50 cm (not 75 m)' },
+  { q:'6 m 20 cm = 620 cm',           isCorrect:true,  explain:'✅ Correct! 6 × 100 + 20 = 620 cm' },
+  { q:'5 m 4 cm = 54 cm',             isCorrect:false, explain:'5 m = 500 cm, so 5 m 4 cm = 504 cm (not 54 cm)' },
+  { q:'900 cm = 9 m',                 isCorrect:true,  explain:'✅ Correct! 900 ÷ 100 = 9 m' },
+  { q:'2 m string > 150 cm tape',     isCorrect:true,  explain:'✅ Correct! 2 m = 200 cm, which is longer than 150 cm' },
+  { q:'10 m = 100 cm',                isCorrect:false, explain:'10 m = 1000 cm (not 100 cm)' },
+  { q:'8 m 12 cm = 812 cm',            isCorrect:true,  explain:'✅ Correct! 8 × 100 + 12 = 812 cm' },
+  { q:'100 mm = 10 cm',               isCorrect:true,  explain:'✅ Correct! 10 mm = 1 cm, so 100 mm = 10 cm' },
 ];
 
 function SpotError({ onComplete }) {
-  // pick 3 problems: first always false, second always true, third random
   const [problems] = useState(() => {
-    const falseOnes = SPOT_PROBLEMS.filter(p => !p.isCorrect);
-    const trueOnes  = SPOT_PROBLEMS.filter(p => p.isCorrect);
-    return shuffle([
-      falseOnes[randInt(0, falseOnes.length - 1)],
-      trueOnes[randInt(0, trueOnes.length - 1)],
-      SPOT_PROBLEMS[randInt(0, SPOT_PROBLEMS.length - 1)],
-    ]);
+    return shuffle(SPOT_PROBLEMS).slice(0, 7);
   });
   const [idx, setIdx]   = useState(0);
-  const [picked, setPicked] = useState(null); // true = user said Correct, false = user said Wrong
+  const [picked, setPicked] = useState(null);
 
   const p = problems[idx];
-  // userPickedCorrect: true means user clicked "✅ Correct", false means "❌ Wrong"
   const userWasRight = picked !== null ? (picked === p.isCorrect) : null;
 
   const handlePick = (userSaysCorrect) => {
@@ -388,61 +424,56 @@ function SpotError({ onComplete }) {
   };
 
   return (
-    <div className="anim-slideUp">
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'12px' }}>
-        <h3 style={{ fontSize:'18px', fontWeight:900, color:'white' }}>🔍 Spot the Error</h3>
-        <span style={{ fontSize:'12px', color:'rgba(255,255,255,0.4)', fontWeight:700 }}>{idx+1} / {problems.length}</span>
+    <div className="anim-slideUp" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ fontSize: '22px', fontWeight: 900, color: '#ffffff', margin: 0 }}>🔍 Spot the Error</h3>
+        <span style={{ fontSize: '13px', color: '#f5a623', fontWeight: 900, background: 'rgba(245,166,35,0.18)', border: '1px solid #f5a623', borderRadius: '999px', padding: '3px 12px' }}>
+          CHALLENGE {idx + 1} OF {problems.length}
+        </span>
       </div>
-      <p style={{ fontSize:'13px', color:'rgba(255,255,255,0.5)', marginBottom:'16px' }}>
-        Is this measurement conversion <strong style={{ color:'#22c55e' }}>CORRECT</strong> or <strong style={{ color:'#ef4444' }}>WRONG</strong>?
+      <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.9)', fontWeight: 800, margin: 0 }}>
+        Is this measurement conversion <strong style={{ color: '#22c55e' }}>CORRECT</strong> or <strong style={{ color: '#ef4444' }}>WRONG</strong>?
       </p>
 
       <AnimatePresence mode="wait">
         <motion.div key={idx}
-          initial={{ opacity:0, x:20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-20 }}
-          style={{ background:'rgba(93,63,211,0.22)', border:'1px solid rgba(93,63,211,0.4)', borderRadius:'16px', padding:'28px', textAlign:'center', marginBottom:'14px' }}>
+          initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+          style={{ background: 'rgba(26,16,64,0.75)', border: '2px solid rgba(245,166,35,0.5)', borderRadius: '18px', padding: '18px', textAlign: 'center' }}>
 
-          <p style={{ fontSize:'28px', fontWeight:900, color:'white', marginBottom:'6px' }}>{p.q}</p>
-          <p style={{ fontSize:'13px', color:'rgba(255,255,255,0.35)', marginBottom:'24px' }}>Problem {idx+1} of {problems.length}</p>
+          <p style={{ fontSize: '28px', fontWeight: 900, color: '#ffffff', margin: '0 0 14px 0' }}>{p.q}</p>
 
           {picked === null ? (
-            <div style={{ display:'flex', gap:'14px', justifyContent:'center' }}>
-              {/* ✅ Correct button */}
+            <div style={{ display: 'flex', gap: '14px', justifyContent: 'center' }}>
               <button
-                style={{ background:'rgba(34,197,94,0.25)', border:'2px solid #22c55e', color:'white',
-                  fontWeight:800, fontSize:'16px', padding:'14px 28px', borderRadius:'999px', cursor:'pointer',
-                  transition:'all 0.15s' }}
-                onMouseOver={e=>e.currentTarget.style.background='rgba(34,197,94,0.4)'}
-                onMouseOut={e=>e.currentTarget.style.background='rgba(34,197,94,0.25)'}
+                style={{ background: 'rgba(34,197,94,0.25)', border: '2px solid #22c55e', color: '#ffffff',
+                  fontWeight: 900, fontSize: '18px', padding: '12px 30px', borderRadius: '999px', cursor: 'pointer',
+                  transition: 'all 0.15s' }}
                 onClick={() => handlePick(true)}>
                 ✅ Correct
               </button>
-              {/* ❌ Wrong button */}
               <button
-                style={{ background:'rgba(239,68,68,0.25)', border:'2px solid #ef4444', color:'white',
-                  fontWeight:800, fontSize:'16px', padding:'14px 28px', borderRadius:'999px', cursor:'pointer',
-                  transition:'all 0.15s' }}
-                onMouseOver={e=>e.currentTarget.style.background='rgba(239,68,68,0.4)'}
-                onMouseOut={e=>e.currentTarget.style.background='rgba(239,68,68,0.25)'}
+                style={{ background: 'rgba(239,68,68,0.25)', border: '2px solid #ef4444', color: '#ffffff',
+                  fontWeight: 900, fontSize: '18px', padding: '12px 30px', borderRadius: '999px', cursor: 'pointer',
+                  transition: 'all 0.15s' }}
                 onClick={() => handlePick(false)}>
                 ❌ Wrong
               </button>
             </div>
           ) : (
-            <motion.div initial={{opacity:0,scale:0.95}} animate={{opacity:1,scale:1}}>
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
               <div style={{
-                background: userWasRight ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
+                background: userWasRight ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)',
                 border: `2px solid ${userWasRight ? '#22c55e' : '#ef4444'}`,
-                borderRadius:'12px', padding:'16px', marginBottom:'14px'
+                borderRadius: '14px', padding: '12px', marginBottom: '10px'
               }}>
-                <div style={{ fontSize:'32px', marginBottom:'8px' }}>{userWasRight ? '🎉' : '🤔'}</div>
-                <p style={{ fontSize:'16px', fontWeight:900, color:'white', marginBottom:'6px' }}>
+                <div style={{ fontSize: '28px', marginBottom: '2px' }}>{userWasRight ? '🎉' : '🤔'}</div>
+                <p style={{ fontSize: '18px', fontWeight: 900, color: '#ffffff', margin: '0 0 4px 0' }}>
                   {userWasRight ? 'Well spotted!' : 'Not quite!'}
                 </p>
-                <p style={{ fontSize:'14px', color:'rgba(255,255,255,0.75)' }}>{p.explain}</p>
+                <p style={{ fontSize: '14px', fontWeight: 800, color: 'rgba(255,255,255,0.9)', margin: 0 }}>{p.explain}</p>
               </div>
-              <button className="btn-yellow" style={{ padding:'10px 28px', fontSize:'14px' }} onClick={next}>
-                {idx+1>=problems.length ? '✅ Station Complete!' : 'Next →'}
+              <button className="btn-yellow" style={{ padding: '10px 28px', fontSize: '15px', fontWeight: 900 }} onClick={next}>
+                {idx + 1 >= problems.length ? '✅ Station Complete!' : 'Next Challenge →'}
               </button>
             </motion.div>
           )}
@@ -457,22 +488,22 @@ function SpotError({ onComplete }) {
 // ══════════════════════════════════════════════════════════════════════
 function CompletionOverlay({ onGoToPlay }) {
   return (
-    <motion.div initial={{ opacity:0, scale:0.9 }} animate={{ opacity:1, scale:1 }}
-      style={{ position:'fixed', inset:0, background:'rgba(10,6,32,0.92)', zIndex:100,
-        display:'flex', alignItems:'center', justifyContent:'center', padding:'24px' }}>
-      <div style={{ textAlign:'center', maxWidth:'480px', width:'100%' }}>
-        <motion.div initial={{ scale:0 }} animate={{ scale:1 }} transition={{ delay:0.2, type:'spring', stiffness:200 }}
-          style={{ fontSize:'80px', marginBottom:'20px' }}>🏆</motion.div>
-        <h2 style={{ fontSize:'32px', fontWeight:900, color:'white', marginBottom:'12px' }}>
+    <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(10,6,32,0.94)', zIndex: 100,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+      <div style={{ textAlign: 'center', maxWidth: '480px', width: '100%' }}>
+        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
+          style={{ fontSize: '80px', marginBottom: '16px' }}>🏆</motion.div>
+        <h2 style={{ fontSize: '32px', fontWeight: 900, color: '#ffffff', marginBottom: '12px' }}>
           All Stations Complete!
         </h2>
-        <p style={{ fontSize:'16px', color:'rgba(255,255,255,0.7)', lineHeight:1.7, marginBottom:'28px' }}>
+        <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.9)', lineHeight: 1.6, fontWeight: 800, marginBottom: '24px' }}>
           Congratulations! You have completed all 4 simulation stations.<br />
-          Now you are entering <strong style={{ color:'#f5a623' }}>Test Mode</strong> — 10 different worlds with 10 questions each.<br />
+          Now you are entering <strong style={{ color: '#f5a623', fontWeight: 900 }}>Practice Mode</strong> — 10 different worlds with 10 questions each.<br />
           All the best! 🌟
         </p>
-        <button className="btn-yellow" style={{ fontSize:'18px', padding:'16px 40px' }} onClick={onGoToPlay}>
-          🎮 Enter Test Mode →
+        <button className="btn-yellow" style={{ fontSize: '18px', padding: '16px 40px', fontWeight: 900 }} onClick={onGoToPlay}>
+          🎮 Enter Practice Mode →
         </button>
       </div>
     </motion.div>
@@ -480,19 +511,18 @@ function CompletionOverlay({ onGoToPlay }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// MAIN Simulate page — auto-advance A→B→C→D, no Next Station button
+// MAIN Simulate page — unlocked station tabs A, B, C, D
 // ══════════════════════════════════════════════════════════════════════
 export default function Simulate() {
   const navigate = useNavigate();
   const { markDone } = useGame();
   const { audioEnabled } = useAudio();
-  const [stationIdx, setStationIdx] = useState(0);    // 0=ruler 1=convert 2=estimate 3=error
+  const [stationIdx, setStationIdx] = useState(0);
   const [showCompletion, setShowCompletion] = useState(false);
 
   const stationKey = STATION_ORDER[stationIdx];
   const stationNarrations = [simRulerNarration, simConverterNarration, simSliderNarration, simSpotErrorNarration];
 
-  // Play narration ONLY when station changes, after stopping previous
   useEffect(() => {
     stopNarration();
     if (audioEnabled) narrate(stationNarrations[stationIdx](), true);
@@ -517,52 +547,53 @@ export default function Simulate() {
   };
 
   return (
-    <div className="page-bg min-h-screen relative z-10">
-      <TopNav />
+    <div className="page-bg relative z-10" style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       {showCompletion && <CompletionOverlay onGoToPlay={handleGoToPlay} />}
 
-      <div style={{ minHeight:'100vh', display:'flex', flexDirection:'column',
-        alignItems:'center', padding:'68px 16px 20px', maxWidth:'660px', margin:'0 auto' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column',
+        alignItems: 'center', padding: '64px 16px 12px', maxWidth: '680px', margin: '0 auto', width: '100%', overflow: 'hidden' }}>
 
         {/* Header */}
-        <div style={{ textAlign:'center', marginBottom:'16px' }}>
-          <h2 style={{ fontSize:'22px', fontWeight:900, color:'white', marginBottom:'2px' }}>✏️ Simulate</h2>
-          <p style={{ fontSize:'13px', color:'rgba(255,255,255,0.4)', fontWeight:600 }}>Explore and discover — no wrong answers!</p>
+        <div style={{ textAlign: 'center', marginBottom: '8px', flexShrink: 0 }}>
+          <h2 style={{ fontSize: '26px', fontWeight: 900, color: '#ffffff', margin: '0 0 2px 0' }}>✏️ Simulate</h2>
+          <p style={{ fontSize: '14px', color: '#f5a623', fontWeight: 900, margin: 0 }}>Explore all 4 stations freely — learn by playing!</p>
         </div>
 
-        {/* Station tab indicators (read-only, auto-advance) */}
-        <div style={{ display:'flex', gap:'8px', marginBottom:'20px', flexWrap:'wrap', justifyContent:'center' }}>
+        {/* Station Tabs */}
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '10px', flexWrap: 'wrap', justifyContent: 'center', flexShrink: 0 }}>
           {STATION_ORDER.map((key, i) => {
             const meta = STATION_META[key];
             const isActive = i === stationIdx;
             const isDone   = i < stationIdx;
             return (
               <div key={key}
+                onClick={() => { stopNarration(); setStationIdx(i); }}
                 style={{
-                  display:'flex', alignItems:'center', gap:'5px',
-                  padding:'7px 14px', borderRadius:'999px', fontSize:'13px', fontWeight:700,
-                  background: isActive ? '#f5a623' : isDone ? 'rgba(34,197,94,0.2)' : 'rgba(255,255,255,0.06)',
-                  color: isActive ? '#1a1040' : isDone ? '#22c55e' : 'rgba(255,255,255,0.4)',
-                  border: isDone ? '1px solid rgba(34,197,94,0.4)' : '1px solid transparent',
-                  transition: 'all 0.3s',
+                  display: 'flex', alignItems: 'center', gap: '6px',
+                  padding: '7px 16px', borderRadius: '999px', fontSize: '13px', fontWeight: 900,
+                  background: isActive ? '#f5a623' : isDone ? 'rgba(34,197,94,0.25)' : 'rgba(255,255,255,0.08)',
+                  color: isActive ? '#1a1040' : isDone ? '#22c55e' : 'rgba(255,255,255,0.85)',
+                  border: isActive ? '2px solid #f5a623' : isDone ? '1px solid rgba(34,197,94,0.5)' : '1px solid rgba(255,255,255,0.2)',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
                 }}>
-                <span style={{ width:'18px', height:'18px', borderRadius:'50%', background: isActive?'rgba(0,0,0,0.2)':'rgba(255,255,255,0.1)', display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:'9px', fontWeight:900 }}>
+                <span style={{ width: '20px', height: '20px', borderRadius: '50%', background: isActive ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.15)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 900 }}>
                   {isDone ? '✓' : meta.letter}
                 </span>
                 <span>{meta.icon}</span>
                 <span>{meta.label}</span>
-                <span style={{ fontSize:'11px', opacity:0.7 }}>({meta.total})</span>
+                <span style={{ fontSize: '11px', opacity: 0.8 }}>({meta.total})</span>
               </div>
             );
           })}
         </div>
 
-        {/* Simulation panel */}
-        <div style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:'20px', padding:'24px', width:'100%' }}>
+        {/* Simulation Panel Card */}
+        <div style={{ background: 'rgba(26,16,64,0.65)', border: '2px solid rgba(255,255,255,0.15)', borderRadius: '20px', padding: '16px', width: '100%', flex: 1, overflow: 'hidden' }}>
           <AnimatePresence mode="wait">
             <motion.div key={stationKey}
-              initial={{ opacity:0, y:14 }} animate={{ opacity:1, y:0 }}
-              exit={{ opacity:0, y:-14 }} transition={{ duration:0.28 }}>
+              initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}>
               {stationKey === 'ruler'    && <RulerLab    onComplete={handleStationComplete} />}
               {stationKey === 'convert'  && <UnitConverter onComplete={handleStationComplete} />}
               {stationKey === 'estimate' && <EstimationSlider onComplete={handleStationComplete} />}
@@ -571,13 +602,36 @@ export default function Simulate() {
           </AnimatePresence>
         </div>
 
-        {/* Back to story only */}
-        <div style={{ marginTop:'16px', width:'100%' }}>
-          <button className="btn-ghost" style={{ fontSize:'13px', padding:'9px 20px' }} onClick={() => navigate('/story')}>
-            ← Back to Story
-          </button>
+        {/* Navigation bottom row */}
+        <div style={{ marginTop: '10px', width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+          {stationIdx > 0 ? (
+            <button className="btn-ghost" style={{ fontSize: '14px', padding: '8px 18px', fontWeight: 900 }}
+              onClick={() => { stopNarration(); setStationIdx(s => s - 1); }}>
+              ← Previous Station
+            </button>
+          ) : (
+            <button className="btn-ghost" style={{ fontSize: '14px', padding: '8px 18px', fontWeight: 900 }}
+              onClick={() => navigate('/story')}>
+              ← Back to Story
+            </button>
+          )}
+
+          {stationIdx < STATION_ORDER.length - 1 ? (
+            <button className="btn-yellow" style={{ fontSize: '14px', padding: '8px 22px', fontWeight: 900 }}
+              onClick={() => { stopNarration(); setStationIdx(s => s + 1); }}>
+              Next Station →
+            </button>
+          ) : (
+            <button className="btn-yellow" style={{ fontSize: '14px', padding: '8px 22px', fontWeight: 900 }}
+              onClick={handleGoToPlay}>
+              Go to Practice →
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
 }
+
+
+

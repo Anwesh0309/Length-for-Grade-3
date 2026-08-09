@@ -1,142 +1,152 @@
-// Audio Engine — ElevenLabs pre-generated + dynamic fallback
-import { audioMap } from './audioMap.js';
+// Audio Engine — ElevenLabs Alice Voice ONLY with session cancellation to prevent voice overlap
 
+let currentSessionId = 0;
 let currentAudio = null;
 let audioQueue = [];
 let isPlaying = false;
 
-// Helper: generate filename from text + style (matches generate_audio.js)
-function textToFilename(text, style) {
-  const clean = text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, '')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 6)
-    .join('_');
-  let hash = 0;
-  for (let i = 0; i < text.length; i++) {
-    const char = text.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash |= 0;
-  }
-  const hashStr = Math.abs(hash).toString(16);
-  return `audio_${clean}_${hashStr}.mp3`;
+// Clean text to guarantee 100% proper pronunciation and remove emojis/symbols
+export function cleanTextForSpeech(text) {
+  if (!text) return '';
+  return text
+    // Remove all emojis and special symbols
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}]/gu, '')
+    // Replace measurement unit abbreviations with full, clear spoken words
+    .replace(/\bmm\b/gi, 'millimetres')
+    .replace(/\bcm\b/gi, 'centimetres')
+    .replace(/\bm\b/gi, 'metres')
+    .replace(/\bkm\b/gi, 'kilometres')
+    .replace(/\bXP\b/g, 'experience points')
+    .replace(/\bvs\b/gi, 'versus')
+    .replace(/≈/g, 'is approximately')
+    .replace(/×/g, 'times')
+    .replace(/÷/g, 'divided by')
+    .replace(/\+/g, 'plus')
+    .replace(/=/g, 'equals')
+    .replace(/→/g, 'to')
+    .replace(/✓/g, 'correct')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-// Try loading from static assets first, fallback to ElevenLabs API
+// Official ElevenLabs Alice Voice ID
+const ELEVENLABS_ALICE_VOICE_ID = 'Xb7hH8MSUJpSbSDYk0k2';
+
+// Fetch audio: EXCLUSIVELY via ElevenLabs Alice Voice ID (Xb7hH8MSUJpSbSDYk0k2)
 async function fetchAudio(text, style) {
-  // 1. Check pre-generated audioMap for instant lookup
-  if (audioMap[text]) return audioMap[text];
-
-  // 2. Try filename-based static file
-  const filename = textToFilename(text, style);
-  const staticUrl = `/assets/audio/${filename}`;
-
-  // Try static pre-generated file first
-  try {
-    const res = await fetch(staticUrl, { method: 'HEAD' });
-    if (res.ok) return staticUrl;
-  } catch (_) {}
-
-  // Dynamic fallback via ElevenLabs
   const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY;
-  if (!apiKey) return null;
+  const cleanedText = cleanTextForSpeech(text);
 
-  const VOICE_SETTINGS = {
-    celebration:   { stability: 0.12, similarity_boost: 0.45, style: 0.75, use_speaker_boost: true },
-    encouragement: { stability: 0.16, similarity_boost: 0.50, style: 0.65, use_speaker_boost: true },
-    question:      { stability: 0.20, similarity_boost: 0.55, style: 0.55, use_speaker_boost: true },
-    emphasis:      { stability: 0.16, similarity_boost: 0.50, style: 0.60, use_speaker_boost: true },
-    thinking:      { stability: 0.24, similarity_boost: 0.60, style: 0.35, use_speaker_boost: true },
-    statement:     { stability: 0.20, similarity_boost: 0.55, style: 0.50, use_speaker_boost: true },
-    instruction:   { stability: 0.20, similarity_boost: 0.55, style: 0.50, use_speaker_boost: true },
-  };
+  if (apiKey) {
+    try {
+      const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_ALICE_VOICE_ID}`, {
+        method: 'POST',
+        headers: {
+          'xi-api-key': apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text: cleanedText || text,
+          model_id: 'eleven_multilingual_v2',
+          voice_settings: { stability: 0.20, similarity_boost: 0.55, style: 0.50, use_speaker_boost: true },
+        }),
+      });
 
-  try {
-    const response = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/Xb7hH8MSUJpSbSDYk0k2`, {
-      method: 'POST',
-      headers: {
-        'xi-api-key': apiKey,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        text,
-        model_id: 'eleven_multilingual_v2',
-        voice_settings: VOICE_SETTINGS[style] || VOICE_SETTINGS.statement,
-      }),
-    });
-
-    if (!response.ok) return null;
-
-    const blob = await response.blob();
-    return URL.createObjectURL(blob);
-  } catch (e) {
-    console.warn('ElevenLabs fallback failed:', e);
-    return null;
+      if (response.ok) {
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+      }
+    } catch (e) {
+      console.warn('ElevenLabs Alice Voice fetch failed:', e);
+    }
   }
+
+  return null;
 }
 
-function playNext() {
+export function stopNarration() {
+  currentSessionId++; // Invalidate all pending async operations immediately
+  if (currentAudio) {
+    try {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    } catch (_) {}
+    currentAudio = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (_) {}
+  }
+  audioQueue = [];
+  isPlaying = false;
+}
+
+async function playNext(session) {
+  if (session !== currentSessionId) return; // Session cancelled! Abort!
   if (audioQueue.length === 0) {
     isPlaying = false;
     return;
   }
 
-  const { url, onEnd } = audioQueue.shift();
-  if (!url) {
-    if (onEnd) onEnd();
-    playNext();
+  isPlaying = true;
+  const item = audioQueue.shift();
+  if (!item || session !== currentSessionId) {
+    isPlaying = false;
     return;
   }
 
-  currentAudio = new Audio(url);
-  currentAudio.addEventListener('ended', () => {
-    if (onEnd) onEnd();
-    playNext();
-  });
-  currentAudio.addEventListener('error', () => {
-    if (onEnd) onEnd();
-    playNext();
-  });
-
-  currentAudio.play().catch(() => playNext());
-  isPlaying = true;
-
-  // Preload next segment
-  if (audioQueue.length > 0 && audioQueue[0].text && !audioQueue[0].url) {
-    fetchAudio(audioQueue[0].text, audioQueue[0].style).then(url => {
-      if (audioQueue[0]) audioQueue[0].url = url;
-    });
+  // Fetch audio asynchronously with cancellation check
+  let url = item.url;
+  if (!url) {
+    url = await fetchAudio(item.text, item.style);
   }
-}
 
-export async function narrate(segments, eager = true) {
-  stopNarration();
-  audioQueue = segments.map(seg => ({ ...seg, url: null }));
+  // Check if session was invalidated while awaiting network response
+  if (session !== currentSessionId) return;
 
-  if (eager && audioQueue.length > 0) {
-    const first = audioQueue[0];
-    const url = await fetchAudio(first.text, first.style);
-    first.url = url;
+  if (url) {
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      } catch (_) {}
+      currentAudio = null;
+    }
 
-    if (audioQueue.length > 1) {
-      fetchAudio(audioQueue[1].text, audioQueue[1].style).then(u => {
-        if (audioQueue[1]) audioQueue[1].url = u;
+    currentAudio = new Audio(url);
+    currentAudio.addEventListener('ended', () => {
+      if (session === currentSessionId) {
+        currentAudio = null;
+        playNext(session);
+      }
+    });
+    currentAudio.addEventListener('error', () => {
+      if (session === currentSessionId) {
+        currentAudio = null;
+        playNext(session);
+      }
+    });
+
+    if (session === currentSessionId) {
+      currentAudio.play().catch(() => {
+        if (session === currentSessionId) {
+          currentAudio = null;
+          playNext(session);
+        }
       });
     }
+  } else {
+    if (session === currentSessionId) {
+      playNext(session);
+    }
   }
-
-  playNext();
 }
 
-export function stopNarration() {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio = null;
-  }
-  audioQueue = [];
-  isPlaying = false;
+export async function narrate(segments) {
+  stopNarration(); // Increments session token and halts all existing tracks
+  const session = currentSessionId;
+  audioQueue = segments.map(seg => ({ ...seg, url: null }));
+
+  playNext(session);
 }
 
 export function playSound(soundName) {

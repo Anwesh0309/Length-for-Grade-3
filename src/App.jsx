@@ -4,6 +4,7 @@ import { AudioProvider } from './context/AudioContext.jsx';
 import { GameProvider } from './context/GameContext.jsx';
 import StarsBg from './components/ui/StarsBg.jsx';
 import AudioBtn from './components/ui/AudioBtn.jsx';
+import TopNav from './components/ui/TopNav.jsx';
 
 const Home     = lazy(() => import('./pages/Home.jsx'));
 const Wonder   = lazy(() => import('./pages/Wonder.jsx'));
@@ -27,6 +28,7 @@ export default function App() {
       <GameProvider>
         <StarsBg />
         <Suspense fallback={<Loader />}>
+          <TopNav />
           <Routes>
             <Route path="/"         element={<Home />} />
             <Route path="/wonder"   element={<Wonder />} />
@@ -37,7 +39,6 @@ export default function App() {
             <Route path="*"         element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
-        <AudioBtn />
       </GameProvider>
     </AudioProvider>
   );

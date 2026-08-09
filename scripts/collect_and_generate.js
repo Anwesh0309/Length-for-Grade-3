@@ -133,12 +133,14 @@ function genW1() {
   const qs = [];
   const objs=[['pencil','cm',17,3,'✏️'],['eraser','cm',5,5,'🧹'],['crayon','cm',9,0,'🖍️'],['book cover','cm',20,0,'📚'],['paper clip','cm',3,2,'📎']];
   for(let i=0;i<5;i++){
-    const [nm,,c,m,em]=objs[i];
+    const [nm,,c,m,em]=objs[i]; const ans=`${c} cm ${m} mm`;
+    const opts=sh([ans,`${c+1} cm ${m} mm`,`${c} cm ${(m+3)%10} mm`,`${c-1<1?c+2:c-1} cm ${m} mm`]);
     qs.push({narration:`What measurement does the ruler show for the ${nm}? Count the big marks for centimetres and the small marks for millimetres.`});
   }
   const unitObjs=[['a pencil','cm','✏️'],['a swimming pool','m','🏊'],['a door','m','🚪'],['an ant','mm','🐜'],['a football field','m','⚽']];
   for(let i=0;i<5;i++){
     const [obj,unit,em]=unitObjs[i];
+    const opts=sh(['mm','cm','m','km']);
     qs.push({narration:`Which unit is best for measuring ${obj}? Think about how big or small it is.`});
   }
   return sh(qs).slice(0,10);
@@ -147,7 +149,8 @@ function genW1() {
 function genW2() {
   setSeed(2000);
   return Array.from({length:10},(_,i)=>{
-    const m=ri(1,8),c=ri(10,90);
+    const m=ri(1,8),c=ri(10,90),ans=m*100+c;
+    const opts=sh([ans,ans+10,ans-10,ans+100]).filter(x=>x>0).slice(0,4).map(String);
     return {narration:`${m} metres and ${c} centimetres equals how many centimetres? To convert metres, multiply by one hundred.`};
   });
 }
@@ -155,7 +158,9 @@ function genW2() {
 function genW3() {
   setSeed(3000);
   const items=[['pencil','✏️',17,50],['textbook','📖',30,60],['shoe','👟',24,50],['hand span','🤚',18,40],['desk height','🪑',75,120],['water bottle','🍼',25,50],['door height','🚪',200,250],['arm length','💪',60,100],['crayon','🖍️',9,20],['finger width','☝️',1,5]];
-  return items.map(([nm])=>{
+  return items.map(([nm,em,actual,max])=>{
+    const wrong1=actual+ri(5,15),wrong2=actual-ri(5,12),wrong3=actual+ri(15,25);
+    const opts=sh([actual,wrong1,wrong2<1?wrong3+5:wrong2,wrong3]).slice(0,4).map(x=>`${x} cm`);
     return {narration:`Estimate the length of ${nm}. Look at the benchmark clues below the picture to help you.`};
   });
 }
@@ -163,11 +168,13 @@ function genW3() {
 function genW4() {
   setSeed(4000);
   return Array.from({length:10},(_,i)=>{
-    const m=ri(1,5),c=ri(5,95);
+    const m=ri(1,5),c=ri(5,95),total=m*100+c;
     if(i%2===0){
+      const opts=sh([total,total+5,total-5,total+50]).filter(x=>x>0).slice(0,4).map(String);
       return {narration:`Convert ${m} metres and ${c} centimetres to centimetres. How do you convert metres to centimetres?`};
     }else{
-      const tm=ri(100,900);
+      const tm=ri(100,900);const mm=Math.floor(tm/100),rm=tm%100;const ans=`${mm} m ${rm} cm`;
+      const opts=sh([ans,`${mm+1} m ${rm} cm`,`${mm} m ${rm+10} cm`,`${mm-1<0?mm+1:mm-1} m ${rm} cm`]);
       return {narration:`Convert ${tm} centimetres into metres and centimetres. Divide by one hundred to find the metres.`};
     }
   });
@@ -179,10 +186,13 @@ function genW5() {
     const n1=rn(),n2=rn();
     if(i%3===0){
       const a=ri(80,200),b=ri(80,200);
+      const opts=[`${a} cm`,`${b} cm`];
+      sh(opts);
       return {narration:`${n1} jumped ${a} centimetres. ${n2} jumped ${b} centimetres. Who jumped further?`};
     }else{
-      const m=ri(1,3),c=ri(10,90);
+      const m=ri(1,3),c=ri(10,90),totalCm=m*100+c;
       const other=ri(50,300);
+      const opts=sh([`${m} m ${c} cm`,`${other} cm`]);
       return {narration:`Which is longer: ${m} metres and ${c} centimetres, or ${other} centimetres? Convert to the same unit first.`};
     }
   });
@@ -193,9 +203,13 @@ function genW6() {
   return Array.from({length:10},(_,i)=>{
     const name=rn(); const a=ri(20,80); const b=ri(10,50);
     if(i%2===0){
+      const ans=a+b;
+      const opts=sh([ans,ans+10,ans-5,ans+5]).filter(x=>x>0).slice(0,4).map(String);
       return {narration:`${name} has two pieces of ribbon. One is ${a} centimetres and the other is ${b} centimetres. How long are they altogether?`};
     }else{
       const total=ri(50,130),cut=ri(10,45);
+      const ans2=total-cut;
+      const opts2=sh([ans2,ans2+10,ans2-10,ans2+5]).filter(x=>x>0).slice(0,4).map(String);
       return {narration:`${name} had ${total} centimetres of string and used ${cut} centimetres. How much string is left?`};
     }
   });
@@ -205,10 +219,13 @@ function genW7() {
   setSeed(7000);
   return Array.from({length:10},(_,i)=>{
     if(i<5){
-      const m=ri(2,9);
+      const m=ri(2,9); const ans=m*100;
+      const opts=sh([ans,ans+10,ans+100,ans-100]).filter(x=>x>0).slice(0,4).map(String);
       return {narration:`${m} metres equals how many centimetres? Multiply by one hundred.`};
     }else{
-      const total=ri(100,900);
+      const total=ri(100,900); const m=Math.floor(total/100),r=total%100;
+      const ans=`${m} m ${r} cm`;
+      const opts=sh([ans,`${m+1} m ${r} cm`,`${m} m ${r+10} cm`,`${m-1<0?m+1:m-1} m ${r} cm`]);
       return {narration:`${total} centimetres equals how many metres and centimetres? Divide by one hundred.`};
     }
   });
@@ -229,6 +246,8 @@ function genW8() {
     {name:'rectangle',sides:[20,6,20,6],emoji:'▬'},
   ];
   return shapes.map(s=>{
+    const ans=s.sides.reduce((a,b)=>a+b,0);
+    const opts=sh([ans,ans+2,ans-2,ans+4]).filter(x=>x>0).slice(0,4).map(x=>`${x} cm`);
     return {narration:`Find the perimeter of the ${s.name}. Add all the sides together.`};
   });
 }

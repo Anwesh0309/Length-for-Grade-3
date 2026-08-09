@@ -28,45 +28,47 @@ function sh(a) {
 const WN = ['Emma','Oliver','Lily','Noah','Charlotte','Liam','Grace','Ethan','Ava','James'];
 const rn = () => WN[ri(0, WN.length - 1)];
 
-// ── Question diagram components ───────────────────────────────────────
+// ── Question diagram components — High Contrast & Extra Bold ───────────
 function RulerDiagram({ cm, mm }) {
   const totalMm = cm * 10 + mm;
-  const W = 260; const pxPerMm = (W - 20) / ((cm + 2) * 10);
+  const W = 280; const pxPerMm = (W - 20) / ((cm + 2) * 10);
   return (
-    <svg width={W} height={52} viewBox={`0 0 ${W} 52`} style={{ display:'block', margin:'0 auto' }}>
-      <rect x="10" y="16" width={W-20} height="24" rx="3" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
-      {Array.from({ length: (cm+2)*10+1 }, (_, m) => {
-        const x = 10 + m * pxPerMm;
-        const isCm = m%10===0; const isFive = m%5===0;
-        const h = isCm?18:isFive?12:6;
-        return (
-          <g key={m}>
-            <line x1={x} y1={40} x2={x} y2={40-h} stroke="#92400e" strokeWidth={isCm?1.2:0.6} />
-            {isCm&&<text x={x} y={14} textAnchor="middle" fontSize="8" fill="#92400e" fontWeight="bold">{m/10}</text>}
-          </g>
-        );
-      })}
-      <rect x="10" y="8" width={totalMm*pxPerMm} height="7" rx="2" fill="#FBBF24" opacity="0.9" />
-      <polygon points={`${10+totalMm*pxPerMm},5 ${10+totalMm*pxPerMm-4},0 ${10+totalMm*pxPerMm+4},0`} fill="#ef4444" />
-    </svg>
+    <div style={{ background: 'rgba(0,0,0,0.25)', borderRadius: '12px', padding: '8px', boxShadow: '0 4px 16px rgba(0,0,0,0.2)' }}>
+      <svg width={W} height={56} viewBox={`0 0 ${W} 56`} style={{ display: 'block', margin: '0 auto' }}>
+        <rect x="10" y="16" width={W - 20} height="26" rx="4" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2.5" />
+        {Array.from({ length: (cm + 2) * 10 + 1 }, (_, m) => {
+          const x = 10 + m * pxPerMm;
+          const isCm = m % 10 === 0; const isFive = m % 5 === 0;
+          const h = isCm ? 18 : isFive ? 12 : 6;
+          return (
+            <g key={m}>
+              <line x1={x} y1={42} x2={x} y2={42 - h} stroke="#78350f" strokeWidth={isCm ? 1.5 : 0.7} />
+              {isCm && <text x={x} y={13} textAnchor="middle" fontSize="10" fill="#78350f" fontWeight="900">{m / 10}</text>}
+            </g>
+          );
+        })}
+        <rect x="10" y="8" width={totalMm * pxPerMm} height="8" rx="2" fill="#FBBF24" stroke="#ffffff" strokeWidth="0.8" opacity="0.95" />
+        <polygon points={`${10 + totalMm * pxPerMm},5 ${10 + totalMm * pxPerMm - 5},-1 ${10 + totalMm * pxPerMm + 5},-1`} fill="#ef4444" />
+      </svg>
+    </div>
   );
 }
 
 function ConversionDiagram({ from, to, fromVal, toVal }) {
   return (
-    <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:'10px', padding:'12px', background:'rgba(93,63,211,0.15)', borderRadius:'10px' }}>
-      <div style={{ textAlign:'center' }}>
-        <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.5)', fontWeight:700 }}>{from}</p>
-        <p style={{ fontSize:'28px', fontWeight:900, color:'#f5a623' }}>{fromVal}</p>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', padding: '12px 16px', background: 'rgba(26,16,64,0.7)', border: '2px solid rgba(167,139,250,0.4)', borderRadius: '14px' }}>
+      <div style={{ textAlign: 'center' }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)', fontWeight: 900, margin: '0 0 2px 0' }}>{from}</p>
+        <p style={{ fontSize: '30px', fontWeight: 900, color: '#f5a623', margin: 0 }}>{fromVal}</p>
       </div>
-      <div style={{ textAlign:'center' }}>
-        <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.4)' }}>× 100 →</p>
-        <p style={{ fontSize:'24px' }}>↔</p>
-        <p style={{ fontSize:'10px', color:'rgba(255,255,255,0.4)' }}>← ÷ 100</p>
+      <div style={{ textAlign: 'center' }}>
+        <p style={{ fontSize: '11px', color: '#a78bfa', fontWeight: 900, margin: '0 0 2px 0' }}>× 100 →</p>
+        <p style={{ fontSize: '26px', fontWeight: 900, color: '#ffffff', margin: 0 }}>↔</p>
+        <p style={{ fontSize: '11px', color: '#a78bfa', fontWeight: 900, margin: '2px 0 0 0' }}>← ÷ 100</p>
       </div>
-      <div style={{ textAlign:'center' }}>
-        <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.5)', fontWeight:700 }}>{to}</p>
-        <p style={{ fontSize:'28px', fontWeight:900, color:'#22c55e' }}>{toVal}</p>
+      <div style={{ textAlign: 'center' }}>
+        <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)', fontWeight: 900, margin: '0 0 2px 0' }}>{to}</p>
+        <p style={{ fontSize: '30px', fontWeight: 900, color: '#22c55e', margin: 0 }}>{toVal}</p>
       </div>
     </div>
   );
@@ -74,12 +76,14 @@ function ConversionDiagram({ from, to, fromVal, toVal }) {
 
 function EstimationDiagram({ emoji, name, benchmarks }) {
   return (
-    <div style={{ textAlign:'center', padding:'12px', background:'rgba(93,63,211,0.15)', borderRadius:'10px' }}>
-      <p style={{ fontSize:'48px', marginBottom:'4px' }}>{emoji}</p>
-      <p style={{ fontSize:'14px', fontWeight:800, color:'white', marginBottom:'8px' }}>{name}</p>
-      <div style={{ display:'flex', justifyContent:'center', gap:'8px', flexWrap:'wrap' }}>
+    <div style={{ textAlign: 'center', padding: '12px 16px', background: 'rgba(26,16,64,0.7)', border: '2px solid rgba(245,166,35,0.4)', borderRadius: '14px' }}>
+      <p style={{ fontSize: '50px', margin: '0 0 4px 0' }}>{emoji}</p>
+      <p style={{ fontSize: '16px', fontWeight: 900, color: '#ffffff', margin: '0 0 8px 0' }}>{name}</p>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
         {benchmarks.map(b => (
-          <span key={b} style={{ fontSize:'11px', background:'rgba(255,255,255,0.08)', borderRadius:'6px', padding:'3px 8px', color:'rgba(255,255,255,0.7)', fontWeight:700 }}>{b}</span>
+          <span key={b} style={{ fontSize: '12px', background: 'rgba(245,166,35,0.2)', border: '1px solid #f5a623', borderRadius: '8px', padding: '4px 10px', color: '#f5a623', fontWeight: 900 }}>
+            {b}
+          </span>
         ))}
       </div>
     </div>
@@ -88,13 +92,13 @@ function EstimationDiagram({ emoji, name, benchmarks }) {
 
 function WordProblemDiagram({ text, values }) {
   return (
-    <div style={{ padding:'12px', background:'rgba(93,63,211,0.15)', borderRadius:'10px' }}>
-      <p style={{ fontSize:'12px', color:'rgba(255,255,255,0.5)', marginBottom:'6px', fontWeight:700 }}>📊 Break it down:</p>
+    <div style={{ padding: '12px 16px', background: 'rgba(26,16,64,0.7)', border: '2px solid rgba(167,139,250,0.4)', borderRadius: '14px' }}>
+      <p style={{ fontSize: '13px', color: '#f5a623', margin: '0 0 8px 0', fontWeight: 900 }}>📊 Breakdown:</p>
       {values.map((v, i) => (
-        <div key={i} style={{ display:'flex', justifyContent:'space-between', padding:'5px 8px',
-          background: i%2===0?'rgba(255,255,255,0.05)':'transparent', borderRadius:'6px', marginBottom:'2px' }}>
-          <span style={{ fontSize:'12px', color:'rgba(255,255,255,0.7)', fontWeight:700 }}>{v.label}</span>
-          <span style={{ fontSize:'13px', fontWeight:900, color:'#f5a623' }}>{v.val}</span>
+        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 10px',
+          background: i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'transparent', borderRadius: '8px', marginBottom: '4px' }}>
+          <span style={{ fontSize: '14px', color: '#ffffff', fontWeight: 800 }}>{v.label}</span>
+          <span style={{ fontSize: '15px', fontWeight: 900, color: '#f5a623' }}>{v.val}</span>
         </div>
       ))}
     </div>
@@ -103,6 +107,7 @@ function WordProblemDiagram({ text, values }) {
 
 // ══════════════════════════════════════════════════════════════════════
 // WORLD DEFINITIONS — 10 worlds, 10 questions each = 100 total
+// (Content and logic kept 100% identical)
 // ══════════════════════════════════════════════════════════════════════
 function genW1() { // Ruler Meadow — ruler reading + unit selection
   setSeed(1000);
@@ -272,37 +277,45 @@ const WORLDS = [
 ];
 
 // ══════════════════════════════════════════════════════════════════════
-// World Select Screen
+// World Select Screen — High Contrast & Bold UI
 // ══════════════════════════════════════════════════════════════════════
 function WorldSelect({ onSelect, worldUnlocked }) {
   return (
-    <div className="anim-fadeIn" style={{ width:'100%', maxWidth:'560px' }}>
-      <div style={{ textAlign:'center', marginBottom:'24px' }}>
-        <div style={{ fontSize:'36px', marginBottom:'8px' }}>🏆</div>
-        <h2 style={{ fontSize:'26px', fontWeight:900, color:'white', marginBottom:'4px' }}>Choose Your World!</h2>
-        <p style={{ fontSize:'13px', color:'rgba(255,255,255,0.5)' }}>Beat each world to unlock the next. 10 questions per world!</p>
+    <div className="anim-fadeIn" style={{ width: '100%', maxWidth: '600px', display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'center' }}>
+      <div style={{ textAlign: 'center', marginBottom: '14px', flexShrink: 0 }}>
+        <div style={{ fontSize: '40px', marginBottom: '2px' }}>🏆</div>
+        <h2 style={{ fontSize: '30px', fontWeight: 900, color: '#ffffff', marginBottom: '4px' }}>Choose Your Practice World!</h2>
+        <p style={{ fontSize: '15px', color: '#f5a623', fontWeight: 900, margin: 0 }}>Complete each world to unlock the next! 10 questions per world.</p>
       </div>
-      <div style={{ display:'flex', flexDirection:'column', gap:'10px', overflowY:'auto', maxHeight:'calc(100vh - 260px)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto', maxHeight: 'calc(100vh - 210px)', paddingRight: '6px' }}>
         {WORLDS.map(w => {
           const unlocked = w.id <= worldUnlocked;
           return (
-            <div key={w.id} className={`world-row ${unlocked?'unlocked':'locked'}`}
-              onClick={() => unlocked && onSelect(w)}>
-              <div style={{ width:'42px', height:'42px', borderRadius:'50%', flexShrink:0,
+            <div key={w.id} className={`world-row ${unlocked ? 'unlocked' : 'locked'}`}
+              onClick={() => unlocked && onSelect(w)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '14px', padding: '12px 18px',
+                background: unlocked ? 'rgba(26,16,64,0.75)' : 'rgba(255,255,255,0.05)',
+                border: unlocked ? `2px solid ${w.color}` : '1px solid rgba(255,255,255,0.1)',
+                borderRadius: '16px', cursor: unlocked ? 'pointer' : 'not-allowed',
+                transition: 'all 0.2s',
+              }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '50%', flexShrink: 0,
                 background: unlocked ? w.color : 'rgba(255,255,255,0.08)',
-                display:'flex', alignItems:'center', justifyContent:'center', fontSize:'20px' }}>
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px',
+                boxShadow: unlocked ? `0 0 16px ${w.color}60` : 'none' }}>
                 {unlocked ? w.emoji : '🔒'}
               </div>
-              <div style={{ flex:1 }}>
-                <div style={{ display:'flex', alignItems:'center', gap:'8px' }}>
-                  <p style={{ fontSize:'15px', fontWeight:800, color: unlocked?'white':'rgba(255,255,255,0.3)', margin:0 }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <p style={{ fontSize: '18px', fontWeight: 900, color: unlocked ? '#ffffff' : 'rgba(255,255,255,0.4)', margin: 0 }}>
                     {w.id}. {w.name}
                   </p>
-                  {unlocked && <span style={{ fontSize:'11px', background:`${w.color}25`, border:`1px solid ${w.color}50`, borderRadius:'999px', padding:'2px 8px', color:w.color, fontWeight:700 }}>10 Qs</span>}
+                  {unlocked && <span style={{ fontSize: '12px', background: `${w.color}30`, border: `1.5px solid ${w.color}`, borderRadius: '999px', padding: '2px 10px', color: '#ffffff', fontWeight: 900 }}>10 Qs</span>}
                 </div>
-                <p style={{ fontSize:'12px', color:'rgba(255,255,255,0.4)', fontWeight:600, margin:0 }}>{w.sub}</p>
+                <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', fontWeight: 800, margin: 0 }}>{w.sub}</p>
               </div>
-              {unlocked && <button className="btn-green" style={{ flexShrink:0, fontSize:'12px', padding:'7px 18px' }}>▶ PLAY</button>}
+              {unlocked && <button className="btn-green" style={{ flexShrink: 0, fontSize: '14px', padding: '8px 22px', fontWeight: 900 }}>▶ PRACTICE</button>}
             </div>
           );
         })}
@@ -313,10 +326,8 @@ function WorldSelect({ onSelect, worldUnlocked }) {
 
 // ══════════════════════════════════════════════════════════════════════
 // Answer popup overlays — correct / wrong
-// Auto-dismiss after 1 second, no button, matches reference screenshots
 // ══════════════════════════════════════════════════════════════════════
 function CorrectPop({ onNext, explanation }) {
-  // Auto-dismiss after 1 second
   React.useEffect(() => {
     const t = setTimeout(onNext, 1000);
     return () => clearTimeout(t);
@@ -335,20 +346,17 @@ function CorrectPop({ onNext, explanation }) {
       }}
     >
       <div style={{
-        background: '#22c55e',
-        borderRadius: '20px',
-        padding: '32px 36px',
-        textAlign: 'center',
-        minWidth: '220px',
-        maxWidth: '300px',
-        boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
+        background: '#22c55e', border: '3px solid #ffffff',
+        borderRadius: '24px', padding: '32px 40px',
+        textAlign: 'center', minWidth: '240px', maxWidth: '320px',
+        boxShadow: '0 12px 48px rgba(0,0,0,0.6)',
       }}>
-        <div style={{ fontSize: '56px', marginBottom: '10px', lineHeight: 1 }}>🎉</div>
-        <h3 style={{ fontSize: '26px', fontWeight: 900, color: 'white', margin: '0 0 6px' }}>
+        <div style={{ fontSize: '64px', marginBottom: '8px', lineHeight: 1 }}>🎉</div>
+        <h3 style={{ fontSize: '30px', fontWeight: 900, color: '#ffffff', margin: '0 0 6px' }}>
           Correct! 🎉
         </h3>
         {explanation && (
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.85)', fontWeight: 600, margin: 0 }}>
+          <p style={{ fontSize: '16px', color: 'rgba(255,255,255,0.95)', fontWeight: 800, margin: 0 }}>
             {explanation}
           </p>
         )}
@@ -358,7 +366,6 @@ function CorrectPop({ onNext, explanation }) {
 }
 
 function WrongPop({ correctAnswer, onNext }) {
-  // Auto-dismiss after 1 second
   React.useEffect(() => {
     const t = setTimeout(onNext, 1000);
     return () => clearTimeout(t);
@@ -377,19 +384,16 @@ function WrongPop({ correctAnswer, onNext }) {
       }}
     >
       <div style={{
-        background: '#ef4444',
-        borderRadius: '20px',
-        padding: '32px 36px',
-        textAlign: 'center',
-        minWidth: '220px',
-        maxWidth: '300px',
-        boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
+        background: '#ef4444', border: '3px solid #ffffff',
+        borderRadius: '24px', padding: '32px 40px',
+        textAlign: 'center', minWidth: '240px', maxWidth: '320px',
+        boxShadow: '0 12px 48px rgba(0,0,0,0.6)',
       }}>
-        <div style={{ fontSize: '56px', marginBottom: '10px', lineHeight: 1 }}>😢</div>
-        <h3 style={{ fontSize: '26px', fontWeight: 900, color: 'white', margin: '0 0 6px' }}>
+        <div style={{ fontSize: '64px', marginBottom: '8px', lineHeight: 1 }}>🤔</div>
+        <h3 style={{ fontSize: '30px', fontWeight: 900, color: '#ffffff', margin: '0 0 6px' }}>
           Not quite!
         </h3>
-        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.9)', fontWeight: 600, margin: 0 }}>
+        <p style={{ fontSize: '16px', color: '#ffffff', fontWeight: 900, margin: 0 }}>
           Correct answer: {correctAnswer}
         </p>
       </div>
@@ -398,7 +402,8 @@ function WrongPop({ correctAnswer, onNext }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// GamePlay — test mode (no hearts, auto-advance popups)
+// GamePlay — practice mode questions UI (All 10 Worlds)
+// Extra Bold Typography, High Contrast, Single-Viewport Layout
 // ══════════════════════════════════════════════════════════════════════
 function GamePlay({ world, onFinish }) {
   const { audioEnabled } = useAudio();
@@ -410,7 +415,7 @@ function GamePlay({ world, onFinish }) {
   const [picked, setPicked]   = useState(null);
   const [isCorrect, setIsCorrect] = useState(null);
   const [showHint, setShowHint]   = useState(false);
-  const [popup, setPopup]     = useState(null); // 'correct' | 'wrong'
+  const [popup, setPopup]     = useState(null);
 
   const q = questions[qIdx];
   const progress = (qIdx / questions.length) * 100;
@@ -459,7 +464,7 @@ function GamePlay({ world, onFinish }) {
   }, [picked, q, streak, audioEnabled]);
 
   return (
-    <div style={{ width: '100%', maxWidth: '560px', position: 'relative' }}>
+    <div style={{ width: '100%', maxWidth: '620px', position: 'relative' }}>
       <AnimatePresence>
         {popup === 'correct' && (
           <CorrectPop
@@ -475,72 +480,76 @@ function GamePlay({ world, onFinish }) {
         )}
       </AnimatePresence>
 
-      {/* World label */}
-      <div style={{ textAlign: 'center', marginBottom: '12px' }}>
+      {/* World Badge */}
+      <div style={{ textAlign: 'center', marginBottom: '8px' }}>
         <span style={{
-          background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)',
-          borderRadius: '999px', padding: '5px 16px', fontSize: '13px', fontWeight: 800, color: 'white',
+          background: 'rgba(26,16,64,0.85)', border: `2px solid ${world.color}`,
+          borderRadius: '999px', padding: '6px 20px', fontSize: '15px', fontWeight: 900, color: '#ffffff',
+          boxShadow: `0 0 12px ${world.color}40`,
         }}>
           {world.emoji} {world.name}
         </span>
       </div>
 
-      {/* HUD — no hearts */}
+      {/* HUD Bar */}
       <div style={{
-        background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
-        borderRadius: '14px', padding: '10px 16px', marginBottom: '10px',
+        background: 'rgba(26,16,64,0.75)', border: '2px solid rgba(255,255,255,0.18)',
+        borderRadius: '16px', padding: '10px 20px', marginBottom: '8px',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-          <span style={{ fontSize: '16px' }}>⭐</span>
-          <span style={{ fontSize: '17px', fontWeight: 900, color: 'white' }}>{stars}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span style={{ fontSize: '20px' }}>⭐</span>
+          <span style={{ fontSize: '20px', fontWeight: 900, color: '#f5a623' }}>{stars}</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-          <span style={{ fontSize: '14px' }}>🔥</span>
-          <span style={{ fontSize: '14px', fontWeight: 800, color: '#f97316' }}>{streak}x</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <span style={{ fontSize: '18px' }}>🔥</span>
+          <span style={{ fontSize: '18px', fontWeight: 900, color: '#f97316' }}>{streak}x</span>
         </div>
-        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontWeight: 700 }}>
+        <span style={{ fontSize: '15px', color: '#22c55e', fontWeight: 900 }}>
           ✅ {correct}/{questions.length}
         </span>
       </div>
 
-      {/* Progress */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'rgba(255,255,255,0.4)', fontWeight: 700, marginBottom: '5px' }}>
-        <span>Q {qIdx + 1}/{questions.length}</span>
+      {/* Progress Bar */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'rgba(255,255,255,0.85)', fontWeight: 900, marginBottom: '4px' }}>
+        <span>QUESTION {qIdx + 1} OF {questions.length}</span>
         <span>{Math.round(progress)}%</span>
       </div>
-      <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: '999px', height: '5px', marginBottom: '16px' }}>
-        <motion.div animate={{ width: `${progress}%` }} style={{ height: '5px', background: '#f5a623', borderRadius: '999px' }} />
+      <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '999px', height: '8px', marginBottom: '12px' }}>
+        <motion.div animate={{ width: `${progress}%` }} style={{ height: '8px', background: '#f5a623', borderRadius: '999px' }} />
       </div>
 
-      {/* Question card */}
+      {/* Main Question Card */}
       <AnimatePresence mode="wait">
         <motion.div key={qIdx}
-          initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -14 }} transition={{ duration: 0.28 }}
+          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25 }}
           style={{
-            background: 'rgba(93,63,211,0.2)', border: '1px solid rgba(93,63,211,0.35)',
-            borderRadius: '16px', padding: '20px', marginBottom: '14px',
+            background: 'rgba(26,16,64,0.75)', border: '2px solid rgba(167,139,250,0.5)',
+            borderRadius: '20px', padding: '20px', marginBottom: '10px',
+            boxShadow: '0 10px 36px rgba(0,0,0,0.3)',
           }}>
 
-          {/* Diagram */}
+          {/* Diagram Component */}
           {q.diagram && (
-            <div style={{ marginBottom: '14px' }}>{q.diagram}</div>
+            <div style={{ marginBottom: '12px' }}>{q.diagram}</div>
           )}
 
+          {/* Question Text */}
           <p style={{
-            fontSize: '18px', fontWeight: 900, color: 'white', lineHeight: 1.45,
+            fontSize: '22px', fontWeight: 900, color: '#ffffff', lineHeight: 1.4,
             marginBottom: '16px', textAlign: 'center', whiteSpace: 'pre-line',
           }}>
             {q.q}
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+          {/* Choices Grid */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
             {q.opts.map(opt => {
-              let bg = 'rgba(93,63,211,0.3)'; let border = 'rgba(93,63,211,0.5)';
+              let bg = 'rgba(255,255,255,0.08)'; let border = 'rgba(255,255,255,0.2)';
               if (picked) {
-                if (opt === q.ans)    { bg = 'rgba(34,197,94,0.3)';  border = '#22c55e'; }
-                else if (opt === picked) { bg = 'rgba(239,68,68,0.3)'; border = '#ef4444'; }
+                if (opt === q.ans)    { bg = 'rgba(34,197,94,0.35)';  border = '#22c55e'; }
+                else if (opt === picked) { bg = 'rgba(239,68,68,0.35)'; border = '#ef4444'; }
               }
               return (
                 <button key={opt}
@@ -548,10 +557,11 @@ function GamePlay({ world, onFinish }) {
                   disabled={!!picked}
                   style={{
                     background: bg, border: `2px solid ${border}`,
-                    borderRadius: '12px', padding: '16px 8px',
-                    fontSize: '18px', fontWeight: 800, color: 'white',
+                    borderRadius: '14px', padding: '16px 12px',
+                    fontSize: '20px', fontWeight: 900, color: '#ffffff',
                     cursor: picked ? 'default' : 'pointer',
                     transition: 'all 0.15s', textAlign: 'center',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
                   }}>
                   {opt}
                 </button>
@@ -559,14 +569,14 @@ function GamePlay({ world, onFinish }) {
             })}
           </div>
 
-          {/* Hint button */}
+          {/* Hint Button & Drawer */}
           {!picked && (
             <button onClick={() => setShowHint(s => !s)}
               style={{
                 marginTop: '12px', width: '100%',
-                background: 'rgba(245,166,35,0.1)', border: '1px solid rgba(245,166,35,0.25)',
-                borderRadius: '10px', padding: '8px', fontSize: '13px', fontWeight: 700,
-                color: 'rgba(245,166,35,0.8)', cursor: 'pointer',
+                background: 'rgba(245,166,35,0.18)', border: '1.5px solid #f5a623',
+                borderRadius: '12px', padding: '10px', fontSize: '15px', fontWeight: 900,
+                color: '#f5a623', cursor: 'pointer', transition: 'all 0.15s'
               }}>
               💡 {showHint ? 'Hide Hint' : 'Show Hint'}
             </button>
@@ -574,10 +584,10 @@ function GamePlay({ world, onFinish }) {
           {showHint && !picked && (
             <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
               style={{
-                marginTop: '8px', background: 'rgba(245,166,35,0.1)',
-                border: '1px solid rgba(245,166,35,0.3)', borderRadius: '10px',
-                padding: '10px', fontSize: '13px', fontWeight: 700,
-                color: 'rgba(255,255,255,0.85)', textAlign: 'center',
+                marginTop: '8px', background: 'rgba(245,166,35,0.2)',
+                border: '2px solid #f5a623', borderRadius: '12px',
+                padding: '12px', fontSize: '15px', fontWeight: 800,
+                color: '#ffffff', textAlign: 'center',
               }}>
               {q.hint}
             </motion.div>
@@ -589,50 +599,50 @@ function GamePlay({ world, onFinish }) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-// World Results
+// World Results Screen
 // ══════════════════════════════════════════════════════════════════════
 function WorldResults({ result, world, onRetry, onNext, isLast }) {
   const pct = Math.round((result.correct / result.total) * 100);
   return (
-    <motion.div initial={{opacity:0,scale:0.9}} animate={{opacity:1,scale:1}}
-      style={{ textAlign:'center', maxWidth:'420px', width:'100%' }}>
-      <div style={{ fontSize:'64px', marginBottom:'12px' }}>{pct>=80?'🏆':pct>=60?'🌟':'💪'}</div>
-      <h2 style={{ fontSize:'26px', fontWeight:900, color:'white', marginBottom:'8px' }}>
-        {pct>=80?'World Complete!':pct>=60?'Good Effort!':'Keep Practising!'}
+    <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+      style={{ textAlign: 'center', maxWidth: '460px', width: '100%' }}>
+      <div style={{ fontSize: '68px', marginBottom: '10px' }}>{pct >= 80 ? '🏆' : pct >= 60 ? '🌟' : '💪'}</div>
+      <h2 style={{ fontSize: '30px', fontWeight: 900, color: '#ffffff', marginBottom: '8px' }}>
+        {pct >= 80 ? 'World Complete!' : pct >= 60 ? 'Good Effort!' : 'Keep Practising!'}
       </h2>
 
       {/* Score card */}
-      <div style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)',
-        borderRadius:'14px', padding:'20px', marginBottom:'20px' }}>
-        <div style={{ display:'flex', justifyContent:'space-around', marginBottom:'16px' }}>
+      <div style={{ background: 'rgba(26,16,64,0.8)', border: '2px solid rgba(255,255,255,0.2)',
+        borderRadius: '20px', padding: '20px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-around', marginBottom: '16px' }}>
           {[
-            { icon:'✅', val:`${result.correct}/${result.total}`, label:'Correct' },
-            { icon:'⭐', val:result.stars, label:'Stars' },
-            { icon:'🎯', val:`${pct}%`, label:'Score' },
+            { icon: '✅', val: `${result.correct}/${result.total}`, label: 'Correct' },
+            { icon: '⭐', val: result.stars, label: 'Stars' },
+            { icon: '🎯', val: `${pct}%`, label: 'Score' },
           ].map(s => (
-            <div key={s.label} style={{ textAlign:'center' }}>
-              <span style={{ fontSize:'24px' }}>{s.icon}</span>
-              <p style={{ fontSize:'22px', fontWeight:900, color:'#f5a623', margin:'4px 0 0' }}>{s.val}</p>
-              <p style={{ fontSize:'11px', color:'rgba(255,255,255,0.4)', fontWeight:700 }}>{s.label}</p>
+            <div key={s.label} style={{ textAlign: 'center' }}>
+              <span style={{ fontSize: '28px' }}>{s.icon}</span>
+              <p style={{ fontSize: '26px', fontWeight: 900, color: '#f5a623', margin: '4px 0 0' }}>{s.val}</p>
+              <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.7)', fontWeight: 800 }}>{s.label}</p>
             </div>
           ))}
         </div>
-        <div style={{ background:'rgba(255,255,255,0.08)', borderRadius:'999px', height:'8px' }}>
-          <motion.div initial={{width:0}} animate={{width:`${pct}%`}} transition={{duration:1.2, ease:'easeOut'}}
-            style={{ height:'8px', background: pct>=80?'#22c55e':pct>=60?'#f5a623':'#ef4444', borderRadius:'999px' }} />
+        <div style={{ background: 'rgba(255,255,255,0.15)', borderRadius: '999px', height: '10px' }}>
+          <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1.2, ease: 'easeOut' }}
+            style={{ height: '10px', background: pct >= 80 ? '#22c55e' : pct >= 60 ? '#f5a623' : '#ef4444', borderRadius: '999px' }} />
         </div>
       </div>
 
-      <div style={{ display:'flex', gap:'10px', justifyContent:'center', flexWrap:'wrap' }}>
-        <button className="btn-ghost" onClick={onRetry}>↺ Retry</button>
+      <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <button className="btn-ghost" style={{ fontWeight: 900, fontSize: '15px', padding: '10px 24px' }} onClick={onRetry}>↺ Retry</button>
         {result.passed && !isLast && (
-          <button className="btn-yellow" onClick={onNext}>Next World →</button>
+          <button className="btn-yellow" style={{ fontWeight: 900, fontSize: '15px', padding: '10px 28px' }} onClick={onNext}>Next World →</button>
         )}
         {result.passed && isLast && (
-          <button className="btn-yellow" onClick={onNext}>🎓 See Results →</button>
+          <button className="btn-yellow" style={{ fontWeight: 900, fontSize: '15px', padding: '10px 28px' }} onClick={onNext}>🎓 See Results →</button>
         )}
         {!result.passed && (
-          <button className="btn-yellow" onClick={onRetry}>Try Again</button>
+          <button className="btn-yellow" style={{ fontWeight: 900, fontSize: '15px', padding: '10px 28px' }} onClick={onRetry}>Try Again</button>
         )}
       </div>
     </motion.div>
@@ -671,14 +681,16 @@ export default function Play() {
   }, [selectedWorld, markDone, navigate]);
 
   return (
-    <div className="page-bg min-h-screen relative z-10">
-      <TopNav />
-      <div style={{ minHeight:'100vh', display:'flex', flexDirection:'column',
-        alignItems:'center', justifyContent:'center', padding:'68px 16px 16px' }}>
+    <div className="page-bg relative z-10" style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center', padding: '64px 16px 12px', overflow: 'hidden' }}>
+
         {!selectedWorld && <WorldSelect worldUnlocked={worldUnlocked} onSelect={handleSelect} />}
         {selectedWorld && !result && <GamePlay world={selectedWorld} onFinish={handleFinish} />}
-        {result && <WorldResults result={result} world={selectedWorld} onRetry={() => {setResult(null);}} onNext={handleNext} isLast={selectedWorld?.id >= WORLDS.length} />}
+        {result && <WorldResults result={result} world={selectedWorld} onRetry={() => { setResult(null); }} onNext={handleNext} isLast={selectedWorld?.id >= WORLDS.length} />}
       </div>
     </div>
   );
 }
+
+
