@@ -46,22 +46,22 @@ export default function Reflect() {
   };
 
   return (
-    <div className="page-bg relative z-10" style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div className="page-bg relative z-10" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
 
       <div style={{
         flex: 1, display: 'flex', flexDirection: 'column',
         maxWidth: '740px', margin: '0 auto', width: '100%',
-        padding: '64px 16px 12px', overflow: 'hidden',
-        gap: '10px',
+        padding: '74px 16px 28px',
+        gap: '12px',
       }}>
 
         {/* ── Header & Learning Objective ── */}
         <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, gap: '12px', flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
             <div className="anim-float"><Mascot size={52} mood="excited" /></div>
             <div>
-              <h2 style={{ fontSize: '30px', fontWeight: 900, color: '#ffffff', margin: 0, letterSpacing: '-0.01em' }}>
+              <h2 style={{ fontSize: 'clamp(22px, 4vw, 30px)', fontWeight: 900, color: '#ffffff', margin: 0, letterSpacing: '-0.01em' }}>
                 🎯 Reflect & Celebrate!
               </h2>
               <p style={{ fontSize: '14px', color: '#f5a623', fontWeight: 900, margin: 0 }}>
@@ -69,9 +69,9 @@ export default function Reflect() {
               </p>
             </div>
           </div>
-          <div style={{
+          <div className="hidden md:block" style={{
             background: 'rgba(245,166,35,0.18)', border: '2px solid #f5a623',
-            borderRadius: '12px', padding: '6px 14px', textAlign: 'right', display: 'none', mdDisplay: 'block'
+            borderRadius: '12px', padding: '6px 14px', textAlign: 'right'
           }}>
             <p style={{ fontSize: '11px', color: '#f5a623', fontWeight: 900, margin: 0, textTransform: 'uppercase' }}>Learning Objective</p>
             <p style={{ fontSize: '12px', color: '#ffffff', fontWeight: 900, margin: 0 }}>Review Length Concepts & Units</p>
@@ -90,7 +90,7 @@ export default function Reflect() {
               <p style={{ fontSize: '24px', fontWeight: 900, color: '#ffffff', margin: 0 }}>{rank.rank}</p>
             </div>
 
-            <div style={{ display: 'flex', gap: '16px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', padding: '6px 16px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px', padding: '8px 16px' }}>
               {[
                 { icon: '✅', val: `${playCorrect}/${playTotal}`, label: 'CORRECT' },
                 { icon: '🎯', val: `${pct}%`, label: 'ACCURACY' },
@@ -142,7 +142,7 @@ export default function Reflect() {
         )}
 
         {/* ── Core Concept Cards (Grid layout - High Contrast Extra Bold) ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', flex: 1, overflow: 'hidden' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px' }}>
           {CONCEPT_CARDS.map((card, i) => (
             <motion.div key={card.title}
               initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }}
@@ -170,7 +170,7 @@ export default function Reflect() {
 
         {/* ── Bottom Action Navigation ── */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
-          style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexShrink: 0, paddingTop: '4px' }}>
+          style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', flexShrink: 0, paddingTop: '6px' }}>
           <button className="btn-ghost" style={{ fontSize: '15px', padding: '12px 26px', fontWeight: 900 }}
             onClick={() => navigate('/play')}>
             🏆 Practice Worlds

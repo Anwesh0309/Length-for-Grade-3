@@ -23,7 +23,7 @@ export default function Home() {
   };
 
   return (
-    <div className="page-bg" style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '16px', position: 'relative', zIndex: 10 }}>
+    <div className="page-bg" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', position: 'relative', zIndex: 10 }}>
 
       <div style={{ maxWidth: '640px', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '12px' }}>
 
@@ -49,10 +49,10 @@ export default function Home() {
 
         {/* ── 2. Title ── */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <h1 style={{ fontSize: '48px', fontWeight: 900, lineHeight: 1.05, color: '#ffffff', margin: 0, letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontSize: 'clamp(30px, 6vw, 48px)', fontWeight: 900, lineHeight: 1.08, color: '#ffffff', margin: 0, letterSpacing: '-0.02em' }}>
             MeasureQuest:
           </h1>
-          <h2 style={{ fontSize: '48px', fontWeight: 900, lineHeight: 1.05, color: '#f5a623', margin: 0, letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: 'clamp(30px, 6vw, 48px)', fontWeight: 900, lineHeight: 1.08, color: '#f5a623', margin: 0, letterSpacing: '-0.02em' }}>
             Length Adventures
           </h2>
         </motion.div>

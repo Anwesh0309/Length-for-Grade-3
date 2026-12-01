@@ -95,12 +95,12 @@ export default function Story() {
   const goPrev = () => { stopNarration(); if (slide > 0) setSlide(s => s - 1); };
 
   return (
-    <div className="page-bg relative z-10" style={{ height:'100vh', overflow:'hidden', display:'flex', flexDirection:'column' }}>
+    <div className="page-bg relative z-10" style={{ minHeight:'100vh', display:'flex', flexDirection:'column' }}>
 
       <div style={{
-        flex:1, display:'flex', flexDirection:'column',
-        alignItems:'center', padding:'64px 16px 12px',
-        maxWidth:'680px', margin:'0 auto', width:'100%', gap:'10px', overflow:'hidden',
+        flex:1, display:'flex', flexDirection:'column', justifyContent:'center',
+        alignItems:'center', padding:'72px 16px 20px',
+        maxWidth:'680px', margin:'0 auto', width:'100%', gap:'10px',
       }}>
 
         {/* Progress header row */}
@@ -127,23 +127,23 @@ export default function Story() {
             style={{ height:'4px', background:'#f5a623', borderRadius:'999px' }} />
         </div>
 
-        {/* Main Story Card — Fits viewport in 1 frame (Zero Scroll) */}
+        {/* Main Story Card */}
         <AnimatePresence mode="wait">
           <motion.div key={slide}
             initial={{ opacity:0, x:24 }} animate={{ opacity:1, x:0 }}
             exit={{ opacity:0, x:-24 }} transition={{ duration:0.25 }}
             style={{
               background:'rgba(26,16,64,0.75)', border:'2px solid rgba(245,166,35,0.5)',
-              borderRadius:'20px', overflow:'hidden', width:'100%', flex:1,
+              borderRadius:'20px', width:'100%',
               display:'flex', flexDirection:'column', boxShadow:'0 12px 36px rgba(0,0,0,0.4)',
             }}>
             {/* Top Illustration Frame */}
-            <div style={{ flexShrink:0 }}>
+            <div style={{ flexShrink:0, padding:'10px 10px 0' }}>
               <StoryIllustration slide={slide} />
             </div>
 
             {/* Bottom Content Frame with Large Extra-Bold High-Contrast Typography */}
-            <div style={{ padding:'16px 22px', flex:1, display:'flex', flexDirection:'column', justifyContent:'space-between', gap:'10px', overflow:'hidden' }}>
+            <div style={{ padding:'14px 20px 18px', display:'flex', flexDirection:'column', justifyContent:'space-between', gap:'10px' }}>
               
               {/* Heading Title */}
               <h3 style={{ fontSize:'24px', fontWeight:900, color:'#f5a623', margin:0, flexShrink:0, letterSpacing:'-0.01em' }}>

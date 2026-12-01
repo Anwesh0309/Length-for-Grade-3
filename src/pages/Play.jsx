@@ -1,7 +1,6 @@
-import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import TopNav from '../components/ui/TopNav.jsx';
 import { useGame } from '../context/GameContext.jsx';
 import { useAudio } from '../context/AudioContext.jsx';
 import { narrate, stopNarration, say } from '../utils/audio.js';
@@ -31,24 +30,66 @@ const rn = () => WN[ri(0, WN.length - 1)];
 // ── Question diagram components — High Contrast & Extra Bold ───────────
 function RulerDiagram({ cm, mm }) {
   const totalMm = cm * 10 + mm;
-  const W = 280; const pxPerMm = (W - 20) / ((cm + 2) * 10);
+  const maxCm = cm + 2;
+  const W = 600;
+  const padX = 24;
+  const usableW = W - padX * 2;
+  const pxPerMm = usableW / (maxCm * 10);
+  const endX = padX + totalMm * pxPerMm;
   return (
-    <div style={{ background: 'rgba(0,0,0,0.25)', borderRadius: '12px', padding: '8px', boxShadow: '0 4px 16px rgba(0,0,0,0.2)' }}>
-      <svg width={W} height={56} viewBox={`0 0 ${W} 56`} style={{ display: 'block', margin: '0 auto' }}>
-        <rect x="10" y="16" width={W - 20} height="26" rx="4" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2.5" />
-        {Array.from({ length: (cm + 2) * 10 + 1 }, (_, m) => {
-          const x = 10 + m * pxPerMm;
+    <div style={{ background: 'rgba(0,0,0,0.28)', borderRadius: '12px', padding: '10px 8px', boxShadow: '0 4px 16px rgba(0,0,0,0.2)' }}>
+      <svg viewBox={`0 0 ${W} 96`} style={{ width: '100%', maxWidth: '560px', height: 'auto', display: 'block', margin: '0 auto' }}>
+        <polygon points={`${endX},16 ${endX - 6},4 ${endX + 6},4`} fill="#ef4444" />
+        <rect x={padX} y="18" width={totalMm * pxPerMm} height="13" rx="4" fill="#FBBF24" stroke="#ffffff" strokeWidth="1" opacity="0.95" />
+        <rect x={padX - 8} y="38" width={usableW + 16} height="44" rx="5" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="2.5" />
+        {Array.from({ length: maxCm * 10 + 1 }, (_, m) => {
+          const x = padX + m * pxPerMm;
           const isCm = m % 10 === 0; const isFive = m % 5 === 0;
-          const h = isCm ? 18 : isFive ? 12 : 6;
+          const h = isCm ? 22 : isFive ? 15 : 9;
           return (
             <g key={m}>
-              <line x1={x} y1={42} x2={x} y2={42 - h} stroke="#78350f" strokeWidth={isCm ? 1.5 : 0.7} />
-              {isCm && <text x={x} y={13} textAnchor="middle" fontSize="10" fill="#78350f" fontWeight="900">{m / 10}</text>}
+              <line x1={x} y1={38} x2={x} y2={38 + h} stroke={isCm ? '#78350f' : '#92400e'} strokeWidth={isCm ? 2 : isFive ? 1.2 : 0.8} />
+              {isCm && <text x={x} y={76} textAnchor="middle" fontSize="11" fill="#78350f" fontWeight="900">{m / 10}</text>}
             </g>
           );
         })}
-        <rect x="10" y="8" width={totalMm * pxPerMm} height="8" rx="2" fill="#FBBF24" stroke="#ffffff" strokeWidth="0.8" opacity="0.95" />
-        <polygon points={`${10 + totalMm * pxPerMm},5 ${10 + totalMm * pxPerMm - 5},-1 ${10 + totalMm * pxPerMm + 5},-1`} fill="#ef4444" />
+        <line x1={endX} y1={31} x2={endX} y2={52} stroke="#ef4444" strokeWidth="1.8" strokeDasharray="3 2" />
+        <text x={padX + usableW + 6} y={76} textAnchor="end" fontSize="9.5" fill="#b45309" fontWeight="900">cm</text>
+      </svg>
+    </div>
+  );
+}
+
+function PerimeterShapeDiagram({ name, sides }) {
+  return (
+    <div style={{ padding: '12px 16px', background: 'rgba(26,16,64,0.7)', border: '2px solid rgba(236,72,153,0.45)', borderRadius: '14px', textAlign: 'center' }}>
+      <svg viewBox="0 0 260 120" style={{ width: '100%', maxWidth: '240px', height: 'auto', display: 'block', margin: '0 auto' }}>
+        {name === 'square' && (
+          <g>
+            <rect x="85" y="22" width="90" height="76" rx="4" fill="rgba(236,72,153,0.2)" stroke="#ec4899" strokeWidth="3" />
+            <text x="130" y="15" textAnchor="middle" fontSize="13" fill="#f5a623" fontWeight="900">{sides[0]} cm</text>
+            <text x="184" y="64" textAnchor="start" fontSize="13" fill="#f5a623" fontWeight="900">{sides[1]} cm</text>
+            <text x="130" y="114" textAnchor="middle" fontSize="13" fill="#f5a623" fontWeight="900">{sides[2]} cm</text>
+            <text x="76" y="64" textAnchor="end" fontSize="13" fill="#f5a623" fontWeight="900">{sides[3]} cm</text>
+          </g>
+        )}
+        {name === 'rectangle' && (
+          <g>
+            <rect x="55" y="26" width="150" height="68" rx="4" fill="rgba(236,72,153,0.2)" stroke="#ec4899" strokeWidth="3" />
+            <text x="130" y="18" textAnchor="middle" fontSize="13" fill="#f5a623" fontWeight="900">{sides[0]} cm</text>
+            <text x="213" y="64" textAnchor="start" fontSize="13" fill="#f5a623" fontWeight="900">{sides[1]} cm</text>
+            <text x="130" y="111" textAnchor="middle" fontSize="13" fill="#f5a623" fontWeight="900">{sides[2]} cm</text>
+            <text x="47" y="64" textAnchor="end" fontSize="13" fill="#f5a623" fontWeight="900">{sides[3]} cm</text>
+          </g>
+        )}
+        {name === 'triangle' && (
+          <g>
+            <polygon points="130,18 55,96 205,96" fill="rgba(236,72,153,0.2)" stroke="#ec4899" strokeWidth="3" strokeLinejoin="round" />
+            <text x="80" y="54" textAnchor="end" fontSize="13" fill="#f5a623" fontWeight="900">{sides[0]} cm</text>
+            <text x="180" y="54" textAnchor="start" fontSize="13" fill="#f5a623" fontWeight="900">{sides[1]} cm</text>
+            <text x="130" y="114" textAnchor="middle" fontSize="13" fill="#f5a623" fontWeight="900">{sides[2]} cm</text>
+          </g>
+        )}
       </svg>
     </div>
   );
@@ -164,15 +205,19 @@ function genW4() { // Metre Mountain — mixed unit maths
 function genW5() { // Comparison Creek
   setSeed(5000);
   return Array.from({length:10},(_,i)=>{
-    const n1=rn(),n2=rn();
+    let n1=rn(),n2=rn();
+    if(n2===n1) n2=WN[(WN.indexOf(n1)+1)%WN.length];
     if(i%3===0){
-      const a=ri(80,200),b=ri(80,200);
+      const a=ri(80,200);
+      let b=ri(80,200);
+      if(b===a) b=a+5>200?a-5:a+5;
       const opts=[`${a} cm`,`${b} cm`];
       const ans=`${Math.max(a,b)} cm`;
       return{q:`Who jumped further?\n${n1}: ${a} cm or ${n2}: ${b} cm?`,opts:sh(opts),ans,hint:`Compare the two numbers directly. The larger number means the longer jump.`,diagram:<WordProblemDiagram text="" values={[{label:n1,val:`${a} cm`},{label:n2,val:`${b} cm`}]}/>,type:'compare',narration:`${n1} jumped ${a} centimetres. ${n2} jumped ${b} centimetres. Who jumped further?`};
     }else{
       const m=ri(1,3),c=ri(10,90),totalCm=m*100+c;
-      const other=ri(50,300);
+      let other=ri(50,300);
+      if(other===totalCm) other=totalCm+10;
       const ans=totalCm>other?`${m} m ${c} cm`:`${other} cm`;
       const opts=sh([`${m} m ${c} cm`,`${other} cm`]);
       return{q:`Which is longer: ${m} m ${c} cm or ${other} cm?`,opts,ans,hint:`Convert both measurements to the same unit first, then compare the numbers.`,diagram:<WordProblemDiagram text="" values={[{label:`${m} m ${c} cm`,val:`? cm`},{label:'Compare with',val:`${other} cm`}]}/>,type:'compare',narration:`Which is longer: ${m} metres and ${c} centimetres, or ${other} centimetres? Convert to the same unit first.`};
@@ -182,6 +227,7 @@ function genW5() { // Comparison Creek
 
 function genW6() { // Word Problem Woods
   setSeed(6000);
+  const femaleNames = new Set(['Emma','Lily','Charlotte','Grace','Ava']);
   return Array.from({length:10},(_,i)=>{
     const name=rn(); const a=ri(20,80); const b=ri(10,50);
     if(i%2===0){
@@ -191,8 +237,9 @@ function genW6() { // Word Problem Woods
     }else{
       const total=ri(50,130),cut=ri(10,45);
       const ans2=total-cut;
+      const pronoun = femaleNames.has(name) ? 'She' : 'He';
       const opts2=sh([ans2,ans2+10,ans2-10,ans2+5]).filter(x=>x>0).slice(0,4).map(String);
-      return{q:`${name} had ${total} cm of string.\nShe used ${cut} cm.\nHow much string is left?`,opts:opts2,ans:String(ans2),hint:`When you take away part of a length, you subtract. Think: what operation finds what is remaining?`,diagram:<WordProblemDiagram text="" values={[{label:'Started with',val:`${total} cm`},{label:'Used',val:`${cut} cm`},{label:'Left = ?',val:''}]}/>,type:'word',narration:`${name} had ${total} centimetres of string and used ${cut} centimetres. How much string is left?`};
+      return{q:`${name} had ${total} cm of string.\n${pronoun} used ${cut} cm.\nHow much string is left?`,opts:opts2,ans:String(ans2),hint:`When you take away part of a length, you subtract. Think: what operation finds what is remaining?`,diagram:<WordProblemDiagram text="" values={[{label:'Started with',val:`${total} cm`},{label:'Used',val:`${cut} cm`},{label:'Left = ?',val:''}]}/>,type:'word',narration:`${name} had ${total} centimetres of string and used ${cut} centimetres. How much string is left?`};
     }
   });
 }
@@ -203,12 +250,12 @@ function genW7() { // Conversion Castle — advanced both ways
     if(i<5){
       const m=ri(2,9); const ans=m*100;
       const opts=sh([ans,ans+10,ans+100,ans-100]).filter(x=>x>0).slice(0,4).map(String);
-      return{q:`${m} metres = _____ centimetres`,opts,ans:String(ans),hint:`${m} × 100 = ${ans}`,diagram:<ConversionDiagram from="m" to="cm" fromVal={`${m} m`} toVal={`${ans} cm`}/>,type:'convert',narration:`${m} metres equals how many centimetres? Multiply by one hundred.`};
+      return{q:`${m} metres = _____ centimetres`,opts,ans:String(ans),hint:`${m} × 100 = ${ans}`,diagram:<ConversionDiagram from="m" to="cm" fromVal={`${m} m`} toVal={`? cm`}/>,type:'convert',narration:`${m} metres equals how many centimetres? Multiply by one hundred.`};
     }else{
       const total=ri(100,900); const m=Math.floor(total/100),r=total%100;
       const ans=`${m} m ${r} cm`;
       const opts=sh([ans,`${m+1} m ${r} cm`,`${m} m ${r+10} cm`,`${m-1<0?m+1:m-1} m ${r} cm`]);
-      return{q:`${total} centimetres = _____ m _____ cm`,opts,ans,hint:`${total} ÷ 100 = ${m} m, remainder ${r} cm`,diagram:<ConversionDiagram from="cm" to="m + cm" fromVal={`${total} cm`} toVal={ans}/>,type:'convert',narration:`${total} centimetres equals how many metres and centimetres? Divide by one hundred.`};
+      return{q:`${total} centimetres = _____ m _____ cm`,opts,ans,hint:`${total} ÷ 100 = ${m} m, remainder ${r} cm`,diagram:<ConversionDiagram from="cm" to="m + cm" fromVal={`${total} cm`} toVal={`? m ? cm`}/>,type:'convert',narration:`${total} centimetres equals how many metres and centimetres? Divide by one hundred.`};
     }
   });
 }
@@ -230,7 +277,7 @@ function genW8() { // Perimeter Plaza
   return shapes.map(s=>{
     const ans=s.sides.reduce((a,b)=>a+b,0);
     const opts=sh([ans,ans+2,ans-2,ans+4]).filter(x=>x>0).slice(0,4).map(x=>`${x} cm`);
-    return{q:`Find the perimeter of the ${s.name} ${s.emoji}.\nSides: ${s.sides.join(' cm, ')} cm`,opts,ans:`${ans} cm`,hint:`Add all sides: ${s.sides.join(' + ')} = ${ans} cm`,diagram:<WordProblemDiagram text="" values={s.sides.map((v,i)=>({label:`Side ${i+1}`,val:`${v} cm`})).concat([{label:'Perimeter',val:`${ans} cm`}])}/>,type:'perimeter',narration:`Find the perimeter of the ${s.name}. Add all the sides together.`};
+    return{q:`Find the perimeter of the ${s.name} ${s.emoji}.\nSides: ${s.sides.join(' cm, ')} cm`,opts,ans:`${ans} cm`,hint:`Add all sides: ${s.sides.join(' + ')} = ${ans} cm`,diagram:<PerimeterShapeDiagram name={s.name} sides={s.sides}/>,type:'perimeter',narration:`Find the perimeter of the ${s.name}. Add all the sides together.`};
   });
 }
 
@@ -253,12 +300,12 @@ function genW10() { // Length Legend Challenge — hardest
       const total=(m1*100+c1)+(m2*100+c2); const rm=Math.floor(total/100),rc=total%100;
       const ans=`${rm} m ${rc} cm`;
       const opts=sh([ans,`${rm+1} m ${rc} cm`,`${rm} m ${rc+10} cm`,`${rm-1<0?rm+1:rm-1} m ${rc} cm`]);
-      return{q:`${name} walked ${m1} m ${c1} cm then ${m2} m ${c2} cm.\nWhat is the total distance?`,opts,ans,hint:`Convert: ${m1*100+c1} + ${m2*100+c2} = ${total} cm = ${rm} m ${rc} cm`,diagram:<WordProblemDiagram text="" values={[{label:'Walk 1',val:`${m1} m ${c1} cm`},{label:'Walk 2',val:`${m2} m ${c2} cm`},{label:'Total',val:ans}]}/>,type:'advanced',narration:`${name} walked ${m1} metres and ${c1} centimetres, then ${m2} metres and ${c2} centimetres. What is the total distance?`};
+      return{q:`${name} walked ${m1} m ${c1} cm then ${m2} m ${c2} cm.\nWhat is the total distance?`,opts,ans,hint:`Convert: ${m1*100+c1} + ${m2*100+c2} = ${total} cm = ${rm} m ${rc} cm`,diagram:<WordProblemDiagram text="" values={[{label:'Walk 1',val:`${m1} m ${c1} cm`},{label:'Walk 2',val:`${m2} m ${c2} cm`},{label:'Total',val:'? m ? cm'}]}/>,type:'advanced',narration:`${name} walked ${m1} metres and ${c1} centimetres, then ${m2} metres and ${c2} centimetres. What is the total distance?`};
     }else{
       const total=ri(200,500),cut1=ri(50,100),cut2=ri(30,80);
       const left=total-cut1-cut2; const ans=left>0?`${left} cm`:`${total-cut1} cm`;
-      const opts=sh([ans,`${left+10} cm`,`${left-10} cm`,`${left+20} cm`]).filter(x=>x!==`${left} cm`||true).slice(0,4);
-      return{q:`A rope is ${total} cm long.\n${name} cuts off ${cut1} cm, then ${cut2} cm.\nHow much is left?`,opts,ans,hint:`${total} - ${cut1} - ${cut2} = ${left} cm`,diagram:<WordProblemDiagram text="" values={[{label:'Original',val:`${total} cm`},{label:'Cut 1',val:`${cut1} cm`},{label:'Cut 2',val:`${cut2} cm`},{label:'Remaining',val:ans}]}/>,type:'advanced',narration:`A rope is ${total} centimetres long. ${name} cuts off ${cut1} centimetres, then ${cut2} centimetres. How much is left?`};
+      const opts=sh([ans,`${left+10} cm`,`${left-10} cm`,`${left+20} cm`]).slice(0,4);
+      return{q:`A rope is ${total} cm long.\n${name} cuts off ${cut1} cm, then ${cut2} cm.\nHow much is left?`,opts,ans,hint:`${total} - ${cut1} - ${cut2} = ${left} cm`,diagram:<WordProblemDiagram text="" values={[{label:'Original',val:`${total} cm`},{label:'Cut 1',val:`${cut1} cm`},{label:'Cut 2',val:`${cut2} cm`},{label:'Remaining',val:'? cm'}]}/>,type:'advanced',narration:`A rope is ${total} centimetres long. ${name} cuts off ${cut1} centimetres, then ${cut2} centimetres. How much is left?`};
     }
   });
 }
@@ -287,7 +334,7 @@ function WorldSelect({ onSelect, worldUnlocked }) {
         <h2 style={{ fontSize: '30px', fontWeight: 900, color: '#ffffff', marginBottom: '4px' }}>Choose Your Practice World!</h2>
         <p style={{ fontSize: '15px', color: '#f5a623', fontWeight: 900, margin: 0 }}>Complete each world to unlock the next! 10 questions per world.</p>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto', maxHeight: 'calc(100vh - 210px)', paddingRight: '6px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
         {WORLDS.map(w => {
           const unlocked = w.id <= worldUnlocked;
           return (
@@ -367,7 +414,7 @@ function CorrectPop({ onNext, explanation }) {
 
 function WrongPop({ correctAnswer, onNext }) {
   React.useEffect(() => {
-    const t = setTimeout(onNext, 1000);
+    const t = setTimeout(onNext, 1600);
     return () => clearTimeout(t);
   }, [onNext]);
 
@@ -405,7 +452,7 @@ function WrongPop({ correctAnswer, onNext }) {
 // GamePlay — practice mode questions UI (All 10 Worlds)
 // Extra Bold Typography, High Contrast, Single-Viewport Layout
 // ══════════════════════════════════════════════════════════════════════
-function GamePlay({ world, onFinish }) {
+function GamePlay({ world, onFinish, onBack }) {
   const { audioEnabled } = useAudio();
   const questions = useMemo(() => world.generate(), [world.id]);
   const [qIdx, setQIdx]       = useState(0);
@@ -423,10 +470,13 @@ function GamePlay({ world, onFinish }) {
   useEffect(() => {
     stopNarration();
     if (audioEnabled && q && q.narration) {
-      narrate([say(q.narration)], true);
+      const segments = qIdx === 0
+        ? [...playWorldNarration(world.id), say(q.narration)]
+        : [say(q.narration)];
+      narrate(segments, true);
     }
     return () => stopNarration();
-  }, [qIdx, q, audioEnabled]);
+  }, [qIdx, q, world.id, audioEnabled]);
 
   const handleNext = useCallback(() => {
     setPopup(null);
@@ -480,8 +530,11 @@ function GamePlay({ world, onFinish }) {
         )}
       </AnimatePresence>
 
-      {/* World Badge */}
-      <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+      {/* World Badge + Back to Worlds */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
+        <button className="btn-ghost" style={{ fontSize: '12px', padding: '6px 14px', fontWeight: 900 }} onClick={() => { stopNarration(); onBack(); }}>
+          ← All Worlds
+        </button>
         <span style={{
           background: 'rgba(26,16,64,0.85)', border: `2px solid ${world.color}`,
           borderRadius: '999px', padding: '6px 20px', fontSize: '15px', fontWeight: 900, color: '#ffffff',
@@ -489,6 +542,7 @@ function GamePlay({ world, onFinish }) {
         }}>
           {world.emoji} {world.name}
         </span>
+        <div style={{ width: '88px' }} className="hidden sm:block" />
       </div>
 
       {/* HUD Bar */}
@@ -545,14 +599,14 @@ function GamePlay({ world, onFinish }) {
 
           {/* Choices Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-            {q.opts.map(opt => {
+            {q.opts.map((opt, idx) => {
               let bg = 'rgba(255,255,255,0.08)'; let border = 'rgba(255,255,255,0.2)';
               if (picked) {
                 if (opt === q.ans)    { bg = 'rgba(34,197,94,0.35)';  border = '#22c55e'; }
                 else if (opt === picked) { bg = 'rgba(239,68,68,0.35)'; border = '#ef4444'; }
               }
               return (
-                <button key={opt}
+                <button key={`${opt}-${idx}`}
                   onClick={() => handlePick(opt)}
                   disabled={!!picked}
                   style={{
@@ -661,9 +715,8 @@ export default function Play() {
 
   const handleSelect = useCallback((w) => {
     stopNarration();
-    if (audioEnabled) narrate(playWorldNarration(w.id), true);
     setSelectedWorld(w); setResult(null);
-  }, [audioEnabled]);
+  }, []);
 
   const handleFinish = useCallback((res) => {
     setResult(res);
@@ -681,12 +734,12 @@ export default function Play() {
   }, [selectedWorld, markDone, navigate]);
 
   return (
-    <div className="page-bg relative z-10" style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div className="page-bg relative z-10" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center', padding: '64px 16px 12px', overflow: 'hidden' }}>
+        alignItems: 'center', justifyContent: 'center', padding: '72px 16px 24px' }}>
 
         {!selectedWorld && <WorldSelect worldUnlocked={worldUnlocked} onSelect={handleSelect} />}
-        {selectedWorld && !result && <GamePlay world={selectedWorld} onFinish={handleFinish} />}
+        {selectedWorld && !result && <GamePlay world={selectedWorld} onFinish={handleFinish} onBack={() => { setSelectedWorld(null); setResult(null); }} />}
         {result && <WorldResults result={result} world={selectedWorld} onRetry={() => { setResult(null); }} onNext={handleNext} isLast={selectedWorld?.id >= WORLDS.length} />}
       </div>
     </div>

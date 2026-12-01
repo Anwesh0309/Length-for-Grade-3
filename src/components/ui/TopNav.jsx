@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useGame } from '../../context/GameContext.jsx';
+import { stopNarration } from '../../utils/audio.js';
 import AudioBtn from './AudioBtn.jsx';
 
 const STEP_META = [
@@ -16,30 +17,26 @@ export default function TopNav() {
   const { pathname } = useLocation();
   const { completed, resetGame } = useGame();
 
-  const isIntro = pathname === '/';
+  if (pathname === '/') return null;
 
   const handleHomeClick = () => {
+    stopNarration();
     resetGame();
     navigate('/');
   };
 
   return (
     <nav className="topnav">
-      {/* Home button on far left - hidden on Intro phase */}
       <button
         className="home-btn"
         onClick={handleHomeClick}
-        style={{ visibility: isIntro ? 'hidden' : 'visible', pointerEvents: isIntro ? 'none' : 'auto' }}
+        title="Back to Home"
       >
-        🏠 Home
+        🏠 <span className="home-btn-text">Home</span>
       </button>
 
-      {/* Center group: nav bar in the middle (hidden on intro) with mute button beside it */}
       <div className="nav-center-group">
-        <div
-          className="step-tabs"
-          style={{ visibility: isIntro ? 'hidden' : 'visible', pointerEvents: isIntro ? 'none' : 'auto' }}
-        >
+        <div className="step-tabs">
           {STEP_META.map((step, i) => {
             const isActive = pathname === step.path || pathname.startsWith(step.path + '/');
             const isDone   = completed.has(step.key) && !isActive;
@@ -48,22 +45,21 @@ export default function TopNav() {
                 {i > 0 && <span className="step-separator">→</span>}
                 <div
                   className={`step-tab ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}
-                  onClick={() => navigate(step.path)}
+                  onClick={() => { stopNarration(); navigate(step.path); }}
                   style={{ cursor: 'pointer' }}
                   title={`Go to ${step.label}`}
                 >
-                  <span>{i + 1 < 10 ? `0${i + 1}` : i + 1}</span>
+                  <span className="step-num">{i + 1 < 10 ? `0${i + 1}` : i + 1}</span>
                   <span>{step.icon}</span>
-                  <span>{step.label}</span>
+                  <span className="step-label">{step.label}</span>
                 </div>
               </React.Fragment>
             );
           })}
         </div>
-
-        {/* Mute button beside the nav bar (hidden on intro phase) */}
-        {!isIntro && <AudioBtn />}
       </div>
+
+      <AudioBtn />
     </nav>
   );
 }

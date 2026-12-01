@@ -20,7 +20,7 @@
               radial-gradient(ellipse at 80% 70%, #1a0e3d 0%, transparent 50%),
               linear-gradient(135deg, #1a1040 0%, #0e0826 100%);
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 /* ── Floating star particles ── */
@@ -39,28 +39,30 @@
   z-index: 50;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 16px 24px;
-  background: transparent;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(14, 8, 38, 0.78);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
   pointer-events: none;
 }
 .topnav > * {
   pointer-events: auto;
 }
 
-
 .home-btn {
-  position: absolute;
-  left: 24px;
+  flex-shrink: 0;
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.15);
   border-radius: 9999px;
   padding: 6px 14px;
   font-size: 13px;
-  font-weight: 700;
-  color: white;
+  font-weight: 800;
+  color: #f5a623;
   cursor: pointer;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 .home-btn:hover {
   background: rgba(255,255,255,0.18);
@@ -69,7 +71,10 @@
 .nav-center-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
 }
 
 /* ── Step nav tabs ── */
@@ -81,6 +86,36 @@
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 9999px;
   padding: 4px 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.step-tabs::-webkit-scrollbar { display: none; }
+
+@media (max-width: 760px) {
+  .topnav {
+    padding: 8px 10px;
+  }
+  .home-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .home-btn-text {
+    display: none;
+  }
+  .step-tab {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .step-num {
+    display: none;
+  }
+  .step-tab:not(.active) .step-label {
+    display: none;
+  }
+  .step-separator {
+    display: none;
+  }
 }
 
 
@@ -278,20 +313,6 @@
 /* ── Hearts HUD ── */
 .heart { font-size: 20px; }
 .heart.lost { filter: grayscale(1); opacity: 0.3; }
-
-/* ── Home button ── */
-.home-btn {
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.12);
-  color: #f5a623;
-  font-weight: 800;
-  font-size: 13px;
-  border-radius: 9999px;
-  padding: 7px 16px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.home-btn:hover { background: rgba(255,255,255,0.14); }
 
 /* ── Audio toggle ── */
 .audio-btn {

@@ -26,13 +26,12 @@ export default function Wonder() {
   };
 
   return (
-    <div className="page-bg relative z-10" style={{ height:'100vh', overflow:'hidden', display:'flex', flexDirection:'column' }}>
+    <div className="page-bg relative z-10" style={{ minHeight:'100vh', display:'flex', flexDirection:'column' }}>
 
       <div style={{
-
         flex:1, display:'flex', flexDirection:'column',
         alignItems:'center', justifyContent:'center',
-        padding:'68px 20px 24px', maxWidth:'640px', margin:'0 auto', width:'100%',
+        padding:'76px 16px 24px', maxWidth:'640px', margin:'0 auto', width:'100%',
       }}>
         {/* Mascot + bubble */}
         <motion.div initial={{ opacity:0, y:-16 }} animate={{ opacity:1, y:0 }}
@@ -49,19 +48,19 @@ export default function Wonder() {
           style={{
             background:'rgba(93,63,211,0.28)', border:'2px solid rgba(167,139,250,0.5)',
             boxShadow:'0 12px 40px rgba(0,0,0,0.3)',
-            borderRadius:'24px', padding:'36px 32px', width:'100%', textAlign:'center',
+            borderRadius:'24px', padding:'clamp(22px, 4vw, 36px) clamp(16px, 4vw, 32px)', width:'100%', textAlign:'center',
           }}>
           {/* Question mark circle */}
           <div style={{
-            width:'76px', height:'76px', borderRadius:'50%',
+            width:'72px', height:'72px', borderRadius:'50%',
             background:'linear-gradient(135deg, rgba(167,139,250,0.4), rgba(124,58,237,0.6))',
             border:'2px solid rgba(255,255,255,0.4)',
             display:'flex', alignItems:'center', justifyContent:'center',
-            fontSize:'38px', margin:'0 auto 20px', boxShadow:'0 0 20px rgba(167,139,250,0.4)'
+            fontSize:'36px', margin:'0 auto 18px', boxShadow:'0 0 20px rgba(167,139,250,0.4)'
           }}>❓</div>
 
-          <h2 style={{ fontSize:'26px', fontWeight:900, color:'white', lineHeight:1.35, marginBottom:'12px' }}>
-            Emma has a <span style={{ color:'#f5a623', fontSize:'28px', fontWeight:900 }}>1 m 50 cm</span> ribbon and uses <span style={{ color:'#22c55e', fontSize:'28px', fontWeight:900 }}>85 cm</span>.<br />
+          <h2 style={{ fontSize:'clamp(20px, 4vw, 26px)', fontWeight:900, color:'white', lineHeight:1.35, marginBottom:'12px' }}>
+            Emma has a <span style={{ color:'#f5a623', fontSize:'clamp(22px, 4.2vw, 28px)', fontWeight:900 }}>1 m 50 cm</span> ribbon and uses <span style={{ color:'#22c55e', fontSize:'clamp(22px, 4.2vw, 28px)', fontWeight:900 }}>85 cm</span>.<br />
             How much ribbon is left?
           </h2>
           <p style={{ fontSize:'16px', color:'rgba(255,255,255,0.7)', fontWeight:700, fontStyle:'italic', marginBottom:'24px' }}>

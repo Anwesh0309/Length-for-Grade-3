@@ -9,11 +9,11 @@ export default function StoryIllustration({ slide = 0 }) {
   ];
 
   return (
-    <div className="story-img w-full" style={{ aspectRatio: '16/9', overflow: 'hidden', borderRadius: '12px' }}>
+    <div className="story-img w-full" style={{ height: 'clamp(160px, 28vh, 240px)', overflow: 'hidden', borderRadius: '12px' }}>
       <img
         src={imageUrls[slide % imageUrls.length]}
         alt={`Story slide ${slide + 1}`}
-        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center', display: 'block' }}
       />
     </div>
   );

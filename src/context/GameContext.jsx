@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useMemo, useCallback } from 'react';
 
 const GameContext = createContext(null);
 
@@ -13,16 +13,13 @@ export function GameProvider({ children }) {
   // ── Play-phase test-mode scoreboard ──────────────────────────────
   // Array of { worldId, worldName, correct, total, stars }
   const [worldScores, setWorldScores]   = useState([]);
-  // running totals across all worlds for Reflect scoreboard
-  const [playCorrect, setPlayCorrect]   = useState(0);
-  const [playTotal,   setPlayTotal]     = useState(0);
 
-  const markDone    = (step) => setCompleted(prev => new Set([...prev, step]));
-  const addXP       = (n)    => setTotalXP(p => p + n);
-  const addStars    = (n)    => setTotalStars(p => p + n);
-  const unlockWorld = (n)    => setWorldUnlocked(prev => Math.max(prev, n));
+  const markDone    = useCallback((step) => setCompleted(prev => new Set([...prev, step])), []);
+  const addXP       = useCallback((n)    => setTotalXP(p => p + n), []);
+  const addStars    = useCallback((n)    => setTotalStars(p => p + n), []);
+  const unlockWorld = useCallback((n)    => setWorldUnlocked(prev => Math.max(prev, n)), []);
 
-  const recordWorldScore = ({ worldId, worldName, correct, total, stars }) => {
+  const recordWorldScore = useCallback(({ worldId, worldName, correct, total, stars }) => {
     setWorldScores(prev => {
       const existing = prev.findIndex(s => s.worldId === worldId);
       const entry = { worldId, worldName, correct, total, stars };
@@ -31,19 +28,19 @@ export function GameProvider({ children }) {
       }
       return [...prev, entry];
     });
-    setPlayCorrect(p => p + correct);
-    setPlayTotal(p => p + total);
-  };
+  }, []);
 
-  const resetGame = () => {
+  // Derive totals from worldScores so retrying a world keeps accuracy & totals in sync
+  const playCorrect = useMemo(() => worldScores.reduce((sum, s) => sum + s.correct, 0), [worldScores]);
+  const playTotal   = useMemo(() => worldScores.reduce((sum, s) => sum + s.total, 0), [worldScores]);
+
+  const resetGame = useCallback(() => {
     setCompleted(new Set());
     setWorldUnlocked(1);
     setTotalXP(0);
     setTotalStars(0);
     setWorldScores([]);
-    setPlayCorrect(0);
-    setPlayTotal(0);
-  };
+  }, []);
 
   return (
     <GameContext.Provider value={{

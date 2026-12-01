@@ -1,4 +1,5 @@
-// Audio Engine — ElevenLabs Alice Voice ONLY with session cancellation to prevent voice overlap
+// Audio Engine — Pre-generated Alice Voice audioMap first, ElevenLabs fallback with session cancellation
+import { audioMap } from './audioMap.js';
 
 let currentSessionId = 0;
 let currentAudio = null;
@@ -32,8 +33,13 @@ export function cleanTextForSpeech(text) {
 // Official ElevenLabs Alice Voice ID
 const ELEVENLABS_ALICE_VOICE_ID = 'Xb7hH8MSUJpSbSDYk0k2';
 
-// Fetch audio: EXCLUSIVELY via ElevenLabs Alice Voice ID (Xb7hH8MSUJpSbSDYk0k2)
+// Fetch audio: use local pre-generated audioMap first, then ElevenLabs API if configured
 async function fetchAudio(text, style) {
+  const trimmed = (text || '').trim();
+  if (trimmed && audioMap[trimmed]) {
+    return audioMap[trimmed];
+  }
+
   const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY;
   const cleanedText = cleanTextForSpeech(text);
 
